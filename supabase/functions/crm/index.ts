@@ -59,7 +59,88 @@ async function checkInitData(initData: string) {
   return user as TgUser;
 }
 
-type TgUser = { id: number; first_name?: string; last_name?: string; username?: string };
+type TgUser = { id: number; first_name?: string; last_name?: string; username?: string; language_code?: string };
+
+type Lang = "ro" | "ru" | "en";
+const langOf = (c?: string): Lang => (c?.startsWith("ru") || c?.startsWith("uk") ? "ru" : c?.startsWith("ro") ? "ro" : c ? "en" : "ro");
+const BT: Record<Lang, Record<string, any>> = {
+  ro: {
+    mediaStart: (n: string) => `Trimite-mi acum pozele, video-urile și textul pentru <b>${esc(n)}</b> — poți da Forward la postarea din canal.\nCând termini, scrie /gata.`,
+    mediaSaved: (n: number) => `✅ Salvat. Total fișiere: ${n}. Mai trimite sau scrie /gata.`,
+    mediaDone: "Gata, instrucțiunile sunt salvate în fișa apartamentului.",
+    adminWelcome: (n: string) => `Salut, ${n}! Ești admin în ApartRentals CRM.`,
+    open: "Deschide CRM",
+  },
+  ru: {
+    mediaStart: (n: string) => `Пришлите сейчас фото, видео и текст для <b>${esc(n)}</b> — можно переслать пост из канала.\nКогда закончите, напишите /gata.`,
+    mediaSaved: (n: number) => `✅ Сохранено. Всего файлов: ${n}. Пришлите ещё или напишите /gata.`,
+    mediaDone: "Готово, инструкции сохранены в карточке квартиры.",
+    adminWelcome: (n: string) => `Здравствуйте, ${n}! Вы администратор ApartRentals CRM.`,
+    open: "Открыть CRM",
+  },
+  en: {
+    mediaStart: (n: string) => `Send me the photos, videos and text for <b>${esc(n)}</b> now — you can forward the channel post.\nWhen done, type /gata.`,
+    mediaSaved: (n: number) => `✅ Saved. Total files: ${n}. Send more or type /gata.`,
+    mediaDone: "Done, the instructions are saved to the apartment card.",
+    adminWelcome: (n: string) => `Hi, ${n}! You are an admin in ApartRentals CRM.`,
+    open: "Open CRM",
+  },
+};
+
+// Extract a storable media item from a Telegram message.
+function mediaItem(msg: any) {
+  const base = { mid: msg.message_id, caption: msg.caption ?? "", caption_entities: msg.caption_entities ?? [] };
+  if (msg.photo?.length) return { type: "photo", file_id: msg.photo[msg.photo.length - 1].file_id, ...base };
+  if (msg.video) return { type: "video", file_id: msg.video.file_id, ...base };
+  if (msg.animation) return { type: "animation", file_id: msg.animation.file_id, ...base };
+  if (msg.document) return { type: "document", file_id: msg.document.file_id, ...base };
+  if (msg.voice) return { type: "voice", file_id: msg.voice.file_id, ...base };
+  if (msg.video_note) return { type: "video_note", file_id: msg.video_note.file_id, mid: msg.message_id };
+  if (msg.text && !msg.text.startsWith("/")) return { type: "text", text: msg.text, entities: msg.entities ?? [], mid: msg.message_id };
+  return null;
+}
+
+// Re-send stored media to a chat; photos/videos are grouped into albums of up to 10.
+async function sendMedia(chatId: number, items: any[]) {
+  const list = [...items].sort((a, b) => (a.mid ?? 0) - (b.mid ?? 0));
+  let ok = true;
+  let album: any[] = [];
+  const flush = async () => {
+    if (!album.length) return;
+    if (album.length === 1) {
+      const it = album[0];
+      const r = await tg(it.type === "photo" ? "sendPhoto" : "sendVideo", {
+        chat_id: chatId, [it.type]: it.file_id, caption: it.caption || undefined, caption_entities: it.caption_entities?.length ? it.caption_entities : undefined,
+      });
+      ok = ok && r.ok;
+    } else {
+      const r = await tg("sendMediaGroup", {
+        chat_id: chatId,
+        media: album.map((it) => ({ type: it.type, media: it.file_id, caption: it.caption || undefined, caption_entities: it.caption_entities?.length ? it.caption_entities : undefined })),
+      });
+      ok = ok && r.ok;
+    }
+    album = [];
+  };
+  for (const it of list) {
+    if (it.type === "photo" || it.type === "video") {
+      album.push(it);
+      if (album.length === 10) await flush();
+      continue;
+    }
+    await flush();
+    let r;
+    if (it.type === "text") r = await tg("sendMessage", { chat_id: chatId, text: it.text, entities: it.entities?.length ? it.entities : undefined });
+    else if (it.type === "video_note") r = await tg("sendVideoNote", { chat_id: chatId, video_note: it.file_id });
+    else {
+      const method = { animation: "sendAnimation", document: "sendDocument", voice: "sendVoice" }[it.type as string] ?? "sendDocument";
+      r = await tg(method, { chat_id: chatId, [it.type]: it.file_id, caption: it.caption || undefined, caption_entities: it.caption_entities?.length ? it.caption_entities : undefined });
+    }
+    ok = ok && r.ok;
+  }
+  await flush();
+  return ok;
+}
 type Member = { id: number; tg_id: number | null; username: string | null; name: string; role: string; started: boolean };
 
 // ---------- telegram ----------
@@ -150,7 +231,7 @@ async function q<T>(p: PromiseLike<{ data: T; error: any }>): Promise<T> {
 // ---------- sending cleaning lists ----------
 async function sendLists(day: string, onlyMaid?: number) {
   let query = sb.from("cleanings")
-    .select("id, time, note, status, maid_id, apartments(name, address, entrance, floor, apt, door_code, keys), members(id, tg_id, name, started)")
+    .select("id, time, note, status, maid_id, apartments(name, address, entrance, floor, apt, door_code, keys, safe_code), members(id, tg_id, name, started)")
     .eq("day", day).not("maid_id", "is", null);
   if (onlyMaid) query = query.eq("maid_id", onlyMaid);
   const rows = await q<any[]>(query);
@@ -172,10 +253,11 @@ async function sendLists(day: string, onlyMaid?: number) {
     const kb: any[] = [[{ text: "✅ Принято", callback_data: `acc:${day}:${maidId}` }]];
     jobs.forEach((j, i) => {
       const a = j.apartments ?? {};
-      lines.push(`<b>${i + 1}. ${esc(j.time || "—")}</b> — ${esc(a.address)}`);
+      lines.push(`<b>${i + 1}. ${esc(j.time || "—")}</b> — ${esc(a.address || a.name)}`);
       const loc = aptLineRu(a);
       if (loc) lines.push(loc);
       if (a.door_code) lines.push(`код: <b>${esc(a.door_code)}</b>`);
+      if (a.safe_code) lines.push(`сейф: <b>${esc(a.safe_code)}</b>`);
       if (a.keys) lines.push(`ключи: ${esc(a.keys)}`);
       if (j.note) lines.push(`<i>${esc(j.note)}</i>`);
       lines.push("");
@@ -211,9 +293,11 @@ async function handleApi(req: Request) {
     case "load": {
       const apartments = await q(sb.from("apartments").select("*").order("name"));
       const members = await q(sb.from("members").select("id, username, name, role, started, tg_id").order("id"));
+      const groups = await q(sb.from("groups").select("*").order("sort").order("id"));
       return {
         me: { id: me.id, name: me.name, role: me.role },
-        apartments,
+        groups,
+        apartments: (apartments as any[]).map(({ media, ...a }) => ({ ...a, media_count: Array.isArray(media) ? media.length : 0 })),
         members: (members as any[]).map(({ tg_id, ...m }) => ({ ...m, linked: !!tg_id })),
       };
     }
@@ -223,12 +307,67 @@ async function handleApi(req: Request) {
         name: str(p.name, 80), address: str(p.address, 200), entrance: str(p.entrance, 20), floor: str(p.floor, 20),
         apt: str(p.apt, 20), door_code: str(p.door_code, 80), wifi_name: str(p.wifi_name, 80), wifi_pass: str(p.wifi_pass, 80),
         keys: str(p.keys, 200), note: str(p.note, 2000), tags: cleanTags(p.tags), updated_at: new Date().toISOString(),
+        safe_code: str(p.safe_code, 80), price: Math.max(0, Number(p.price) || 0),
+        group_id: p.group_id ? Number(p.group_id) : null,
       };
-      if (!row.address) throw new HttpError(400, "Adresa e obligatorie");
-      const res = p.id
+      if (!row.address && !row.name) throw new HttpError(400, "name_required");
+      const res: any = p.id
         ? await q(sb.from("apartments").update(row).eq("id", p.id).select("*").single())
         : await q(sb.from("apartments").insert(row).select("*").single());
-      return { apartment: res };
+      const { media, ...rest } = res;
+      return { apartment: { ...rest, media_count: Array.isArray(media) ? media.length : 0 } };
+    }
+    case "group.save": {
+      needAdmin(me);
+      const name = str(p.name, 60);
+      if (!name) throw new HttpError(400, "name_required");
+      const res = p.id
+        ? await q(sb.from("groups").update({ name }).eq("id", p.id).select("*").single())
+        : await q(sb.from("groups").insert({ name, sort: 50 }).select("*").single());
+      return { group: res };
+    }
+    case "group.delete": {
+      needAdmin(me);
+      await q(sb.from("groups").delete().eq("id", p.id));
+      return { ok: true };
+    }
+    case "group.photo": {
+      needAdmin(me);
+      const m = /^data:(image\/(?:jpeg|png|webp));base64,(.+)$/.exec(String(p.data ?? ""));
+      if (!m) throw new HttpError(400, "bad_image");
+      const bytes = Uint8Array.from(atob(m[2]), (c) => c.charCodeAt(0));
+      if (bytes.length > 3 * 1024 * 1024) throw new HttpError(400, "bad_image");
+      const ext = m[1].split("/")[1].replace("jpeg", "jpg");
+      const path = `group-${Number(p.id)}-${Date.now()}.${ext}`;
+      const up = await sb.storage.from("covers").upload(path, bytes, { contentType: m[1], upsert: true });
+      if (up.error) throw new HttpError(400, up.error.message);
+      const url = sb.storage.from("covers").getPublicUrl(path).data.publicUrl;
+      const g = await q(sb.from("groups").update({ photo_url: url }).eq("id", p.id).select("*").single());
+      return { group: g };
+    }
+    case "apt.media.start": {
+      needAdmin(me);
+      const a: any = await q(sb.from("apartments").select("id, name, address").eq("id", p.id).single());
+      await sb.from("settings").upsert({
+        key: `media:${user.id}`, value: JSON.stringify({ apt: a.id, until: Date.now() + 30 * 60 * 1000 }),
+      });
+      const L = langOf(user.language_code);
+      const r = await tg("sendMessage", { chat_id: user.id, text: BT[L].mediaStart(a.name || a.address), parse_mode: "HTML" });
+      if (!r.ok) throw new HttpError(400, "need_start");
+      return { ok: true };
+    }
+    case "apt.media.clear": {
+      needAdmin(me);
+      await q(sb.from("apartments").update({ media: [] }).eq("id", p.id));
+      return { ok: true };
+    }
+    case "apt.media.send": {
+      const a: any = await q(sb.from("apartments").select("media").eq("id", p.id).single());
+      const items: any[] = Array.isArray(a.media) ? a.media : [];
+      if (!items.length) throw new HttpError(400, "no_media");
+      const ok = await sendMedia(user.id, items);
+      if (!ok) throw new HttpError(400, "need_start");
+      return { ok: true };
     }
     case "apt.delete": {
       needAdmin(me);
@@ -237,29 +376,31 @@ async function handleApi(req: Request) {
     }
     case "apt.share": {
       const a: any = await q(sb.from("apartments").select("*").eq("id", p.id).single());
-      const lines = [`<b>${esc(a.name || a.address)}</b>`, esc(a.address)];
+      const lines = [`<b>${esc(a.name || a.address)}</b>`];
+      if (a.address && a.address !== a.name) lines.push(esc(a.address));
       const loc = aptLineRu(a);
       if (loc) lines.push(loc);
       if (a.door_code) lines.push(`код: <b>${esc(a.door_code)}</b>`);
+      if (a.safe_code) lines.push(`сейф: <b>${esc(a.safe_code)}</b>`);
       if (a.wifi_name || a.wifi_pass) lines.push(`Wi-Fi: ${esc(a.wifi_name)} / <code>${esc(a.wifi_pass)}</code>`);
       if (a.keys) lines.push(`ключи: ${esc(a.keys)}`);
       if (a.note) lines.push(`<i>${esc(a.note)}</i>`);
       const r = await tg("sendMessage", { chat_id: user.id, text: lines.join("\n"), parse_mode: "HTML" });
-      if (!r.ok) throw new HttpError(400, "Nu pot trimite: apasă întâi Start în bot");
+      if (!r.ok) throw new HttpError(400, "need_start");
       return { ok: true };
     }
     case "member.invite": {
       needAdmin(me);
       const username = str(p.username, 64).replace(/^@/, "").toLowerCase();
       if (!/^[a-z0-9_]{4,32}$/.test(username)) throw new HttpError(400, "Username Telegram invalid");
-      const role = p.role === "admin" ? "admin" : "viewer";
+      const role = ["admin", "viewer", "maid"].includes(p.role) ? p.role : "viewer";
       const m = await q(sb.from("members").insert({ username, name: str(p.name, 80) || username, role }).select("*").single());
       return { member: m };
     }
     case "member.update": {
       needAdmin(me);
       const patch: Record<string, unknown> = {};
-      if (p.role === "admin" || p.role === "viewer") {
+      if (["admin", "viewer", "maid"].includes(p.role)) {
         if (p.id === me.id && p.role !== "admin") throw new HttpError(400, "Nu îți poți lua singur drepturile de admin");
         patch.role = p.role;
       }
@@ -275,7 +416,9 @@ async function handleApi(req: Request) {
     }
     case "cl.list": {
       if (!isDay(p.day)) throw new HttpError(400, "Dată invalidă");
-      const rows = await q(sb.from("cleanings").select("*").eq("day", p.day).order("time"));
+      let cq = sb.from("cleanings").select("*").eq("day", p.day).order("time");
+      if (me.role === "maid") cq = cq.eq("maid_id", me.id);
+      const rows = await q(cq);
       return { cleanings: rows };
     }
     case "cl.save": {
@@ -289,7 +432,9 @@ async function handleApi(req: Request) {
       const res = p.id
         ? await q(sb.from("cleanings").update(row).eq("id", p.id).select("*").single())
         : await q(sb.from("cleanings").insert(row).select("*").single());
-      return { cleaning: res };
+      let sent = null;
+      if (p.notify && row.maid_id) sent = await sendLists(p.day, row.maid_id as number);
+      return { cleaning: res, sent };
     }
     case "cl.delete": {
       needAdmin(me);
@@ -322,11 +467,11 @@ async function handleUpdate(upd: any) {
       return;
     }
     if (kind === "done" || kind === "prob") {
-      const { data: c } = await sb.from("cleanings").select("id, maid_id, apartments(address, apt)").eq("id", a).maybeSingle();
+      const { data: c } = await sb.from("cleanings").select("id, maid_id, apartments(name, address, apt)").eq("id", a).maybeSingle();
       if (!c) return answer("Уборка не найдена");
       if (c.maid_id !== m.id && m.role !== "admin") return answer("Это не ваша уборка");
       const ap: any = c.apartments ?? {};
-      const where = `${esc(ap.address)}${ap.apt ? `, ap. ${esc(ap.apt)}` : ""}`;
+      const where = `${esc(ap.address || ap.name)}${ap.apt ? `, ap. ${esc(ap.apt)}` : ""}`;
       if (kind === "done") {
         await sb.from("cleanings").update({ status: "done", done_at: new Date().toISOString() }).eq("id", a);
         await answer("Отмечено: готово ✔️");
@@ -347,6 +492,35 @@ async function handleUpdate(upd: any) {
   if (!msg || msg.chat?.type !== "private" || !msg.from) return;
   const u: TgUser = msg.from;
   const text: string = msg.text ?? "";
+  const L = langOf(u.language_code);
+
+  // Media session: admin is sending photos/videos/text for an apartment.
+  {
+    const key = `media:${u.id}`;
+    const { data: ms } = await sb.from("settings").select("value").eq("key", key).maybeSingle();
+    if (ms) {
+      const s = JSON.parse(ms.value);
+      if (Date.now() > s.until || text.startsWith("/gata") || text.startsWith("/done") || text.startsWith("/start")) {
+        await sb.from("settings").delete().eq("key", key);
+        if (!text.startsWith("/start")) {
+          await tg("sendMessage", { chat_id: u.id, text: BT[L].mediaDone });
+          if (Date.now() <= s.until) return;
+        }
+      } else {
+        const item = mediaItem(msg);
+        if (item) {
+          const { data: total } = await sb.rpc("append_media", { p_apt: s.apt, p_item: item });
+          let reply = true;
+          if (msg.media_group_id) {
+            const { error } = await sb.from("settings").insert({ key: `mg:${msg.media_group_id}`, value: "1" });
+            reply = !error;
+          }
+          if (reply) await tg("sendMessage", { chat_id: u.id, text: BT[L].mediaSaved(total ?? 0), reply_to_message_id: msg.message_id });
+          return;
+        }
+      }
+    }
+  }
 
   if (!text.startsWith("/start")) {
     const key = `await:${u.id}`;
@@ -372,11 +546,11 @@ async function handleUpdate(upd: any) {
   }
   await sb.from("members").update({ started: true, name: m.name || fullName(u) }).eq("id", m.id);
   const welcome = m.role === "admin"
-    ? `Salut, ${m.name || fullName(u)}! Ești admin în ApartRentals CRM.`
+    ? BT[L].adminWelcome(m.name || fullName(u))
     : `Здравствуйте, ${m.name || fullName(u)}! Сюда будут приходить списки уборок.`;
   await tg("sendMessage", {
     chat_id: u.id, text: welcome,
-    reply_markup: { inline_keyboard: [[{ text: "Deschide CRM", web_app: { url: APP_URL } }]] },
+    reply_markup: { inline_keyboard: [[{ text: BT[L].open, web_app: { url: APP_URL } }]] },
   });
 }
 

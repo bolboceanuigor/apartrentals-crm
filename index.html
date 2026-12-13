@@ -6,82 +6,116 @@
 <title>ApartRentals CRM</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#F1F2F6;--card:#FFFFFF;--line:#E3E5EA;--text:#111418;--muted:#5F6672;--soft:#3B414B;--blue:#2A6FDB;--blueText:#1F5BBF;--blueBg:#E6EEFB;--okBg:#DDF3E4;--ok:#17663A;--warnBg:#FCEFD9;--warn:#9A5A12;--badBg:#FBE3E3;--bad:#A32121}
+:root{--bg:#14161F;--card:#1F222B;--card2:#2A2E39;--line:#2C303B;--text:#F3F4F7;--muted:#9A9FAD;--soft:#C9CCD6;--y:#FBD26A;--y2:#F3A15F;--ink:#17181F;--yBg:rgba(251,210,106,.14);--okBg:rgba(80,200,120,.16);--ok:#7FDD9C;--warnBg:rgba(251,210,106,.16);--warn:#FBD26A;--badBg:rgba(239,90,90,.16);--bad:#FF8A8A;--blueBg:rgba(120,150,255,.16);--blue:#A9BBFF}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--text);font:400 15px/1.4 Inter,system-ui,-apple-system,sans-serif}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
-.top{background:var(--card);padding:16px 16px 12px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:12px;position:sticky;top:0;z-index:5}
+.hero{padding:18px 16px 14px;display:flex;flex-direction:column;gap:14px}
+.top{background:var(--bg);padding:12px 16px;display:flex;flex-direction:column;gap:12px;position:sticky;top:0;z-index:5}
 .row{display:flex;align-items:center;gap:8px}
 .between{justify-content:space-between}
-h1{margin:0;font-size:24px;font-weight:700;letter-spacing:-.3px}
-h2{margin:0;font-size:20px;font-weight:700}
+.col{display:flex;flex-direction:column;gap:2px;min-width:0}
+h1{margin:0;font-size:28px;font-weight:800;letter-spacing:-.5px}
+h2{margin:0;font-size:22px;font-weight:700;letter-spacing:-.3px}
 .sub{font-size:13px;color:var(--muted)}
-.search{display:flex;align-items:center;gap:8px;background:var(--bg);border-radius:12px;padding:0 12px;height:44px}
-.search input{border:0;background:transparent;outline:none;flex:1;font-size:16px}
+.search{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:16px;padding:0 14px;height:48px}
+.search input{border:0;background:transparent;outline:none;flex:1;font-size:16px;min-width:0;color:var(--text)}
+.search input::placeholder{color:#6F7484}
+.pill{height:40px;padding:0 14px;border-radius:20px;border:0;background:var(--card);color:var(--text);font-weight:700;font-size:13px}
+.av{flex:none;width:40px;height:40px;border-radius:20px;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;border:0}
+.groups{padding:4px 12px 120px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.gcard{position:relative;border:0;padding:0;border-radius:24px;overflow:hidden;aspect-ratio:1/1.08;background:linear-gradient(150deg,var(--y),var(--y2));text-align:left;color:#fff}
+.gcard img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.gcard .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,11,16,0) 35%,rgba(10,11,16,.85) 100%)}
+.gcard .ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:.45}
+.gcard .lbl{position:absolute;left:16px;right:16px;bottom:14px;display:flex;flex-direction:column;gap:2px}
+.gcard .lbl b{font-size:19px;font-weight:800;line-height:1.2}
+.gcard .lbl span{font-size:13px;opacity:.85}
+.gadd{border:2px dashed #3A3F4C;background:transparent;color:var(--muted);display:flex;align-items:center;justify-content:center;font-weight:700}
 .chips{display:flex;gap:8px;overflow-x:auto;margin:0 -16px;padding:0 16px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
-.chip{flex:none;height:36px;padding:0 14px;border-radius:18px;border:1px solid #D6D9E0;background:var(--card);color:var(--soft);font-weight:500;font-size:14px}
-.chip.on{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600}
-.list{padding:12px 12px 110px;display:flex;flex-direction:column;gap:8px}
-.card{background:var(--card);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;border:0;text-align:left;width:100%}
-.name{font-size:16px;font-weight:600}
-.addr{font-size:14px;color:var(--soft)}
-.code{flex:none;font-size:13px;font-weight:600;color:var(--blueText);background:var(--blueBg);border-radius:8px;padding:4px 8px;max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tag{font-size:12px;color:var(--soft);background:var(--bg);border-radius:6px;padding:3px 7px}
-.tagb{font-size:13px;color:var(--blueText);background:var(--blueBg);border-radius:6px;padding:4px 8px}
+.chip{flex:none;height:36px;padding:0 14px;border-radius:18px;border:0;background:var(--card);color:var(--soft);font-weight:600;font-size:14px}
+.chip.on{background:var(--y);color:var(--ink)}
+.list{padding:8px 12px 120px;display:flex;flex-direction:column;gap:10px}
+.card{background:var(--card);border-radius:20px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;border:0;text-align:left;width:100%;color:var(--text)}
+.name{font-size:16px;font-weight:700}
+.price{font-size:14px;color:var(--soft)}
+.code{flex:none;font-size:13px;font-weight:700;color:var(--y);background:var(--yBg);border-radius:10px;padding:5px 9px;max-width:50%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tag{font-size:12px;color:var(--soft);background:var(--card2);border-radius:8px;padding:3px 8px;border:0}
+.tagb{font-size:13px;color:var(--y);background:var(--yBg);border-radius:8px;padding:4px 9px}
 .wrap{flex-wrap:wrap}
-.fab{position:fixed;right:16px;bottom:88px;width:56px;height:56px;border-radius:28px;border:0;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(42,111,219,.35);z-index:6}
-nav{position:fixed;left:0;right:0;bottom:0;height:calc(68px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));z-index:7}
-nav button{border:0;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--muted);font-size:12px;font-weight:500}
-nav button.on{color:var(--blueText);font-weight:600}
+.fab{position:fixed;right:18px;bottom:calc(104px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:29px;border:0;background:var(--y);color:var(--ink);display:flex;align-items:center;justify-content:center;box-shadow:0 8px 24px rgba(0,0,0,.45);z-index:6}
+nav{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));height:76px;border-radius:38px;background:var(--card);border:1px solid #2E323D;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:6px;z-index:7;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+nav button{border:0;background:transparent;border-radius:32px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--soft);font-size:12px;font-weight:500}
+nav button.on{background:var(--card2);color:var(--y);font-weight:600}
 nav svg{stroke:currentColor}
-.box{background:var(--card);border-radius:16px;overflow:hidden}
-.item{display:flex;align-items:center;gap:12px;padding:10px 16px;min-height:52px;border-bottom:1px solid var(--bg)}
+.box{background:var(--card);border-radius:20px;overflow:hidden}
+.item{display:flex;align-items:center;gap:12px;padding:12px 16px;min-height:56px;border-bottom:1px solid var(--line);color:var(--text)}
 .item:last-child{border-bottom:0}
 .lbl{font-size:12px;color:var(--muted)}
-.val{font-size:17px;font-weight:600;word-break:break-word}
-.btn{height:44px;padding:0 16px;border-radius:12px;border:0;background:var(--blue);color:#fff;font-weight:600;font-size:15px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
-.btn.ghost{background:var(--card);border:1px solid #D6D9E0;color:var(--text)}
-.btn.soft{background:var(--blueBg);color:var(--blueText)}
-.btn.danger{background:var(--card);border:1px solid #EFC4C4;color:var(--bad)}
+.val{font-size:17px;font-weight:700;word-break:break-word}
+.btn{height:50px;padding:0 18px;border-radius:25px;border:0;background:var(--y);color:var(--ink);font-weight:700;font-size:15px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.ghost{background:var(--card2);color:var(--text)}
+.btn.soft{background:var(--yBg);color:var(--y)}
+.btn.danger{background:transparent;border:1px solid rgba(255,138,138,.4);color:var(--bad)}
 .btn.full{width:100%}
-.btn.sm{height:36px;padding:0 12px;font-size:13px;border-radius:10px}
+.btn.sm{height:38px;padding:0 14px;font-size:13px;border-radius:19px}
 .btn:disabled{opacity:.5}
-.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.stat{background:var(--card);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:4px}
-.stat b{font-size:20px}
-.page{padding:12px 12px 32px;display:flex;flex-direction:column;gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stat{background:var(--card);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:4px}
+.stat b{font-size:22px}
+.safe{background:linear-gradient(135deg,var(--y),var(--y2));color:var(--ink);border-radius:24px;padding:18px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.safe .lbl{color:rgba(23,24,31,.7);font-weight:600}
+.safe .big{font-size:32px;font-weight:800;letter-spacing:1px;word-break:break-all}
+.safe .btn{background:var(--ink);color:var(--y)}
+.page{padding:12px 12px 40px;display:flex;flex-direction:column;gap:12px}
 .form{display:flex;flex-direction:column;gap:12px}
 .field{display:flex;flex-direction:column;gap:6px}
-.field span{font-size:13px;color:var(--muted);font-weight:500}
-.field input,.field select,.field textarea{height:46px;border-radius:12px;border:1px solid #D6D9E0;background:var(--card);padding:0 12px;font-size:16px;outline:none;width:100%}
-.field textarea{height:auto;min-height:84px;padding:10px 12px;resize:vertical}
-.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--blue)}
-.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:var(--bg);border-radius:12px;padding:4px}
-.seg button{height:36px;border-radius:9px;border:0;background:transparent;color:var(--muted);font-weight:500;font-size:14px;position:relative;overflow:hidden}
-.seg button.on{background:var(--card);color:var(--text);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.field span{font-size:13px;color:var(--muted);font-weight:600}
+.field input,.field select,.field textarea{height:50px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--text);padding:0 14px;font-size:16px;outline:none;width:100%}
+.field textarea{height:auto;min-height:90px;padding:12px 14px;resize:vertical}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--y)}
+.check{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:14px;padding:14px;font-weight:600}
+.check input{width:22px;height:22px;accent-color:#FBD26A}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:rgba(23,24,31,.12);border-radius:18px;padding:5px}
+.seg button{height:44px;border-radius:14px;border:0;background:rgba(23,24,31,.08);color:var(--ink);font-weight:600;font-size:14px;position:relative;overflow:hidden}
+.seg button.on{background:var(--ink);color:var(--y)}
 .seg input[type=date]{position:absolute;inset:0;opacity:0}
-.av{flex:none;width:40px;height:40px;border-radius:20px;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:14px}
-.badge{font-size:12px;font-weight:600;border-radius:6px;padding:4px 8px;white-space:nowrap}
-.b-planned{background:var(--bg);color:var(--soft)}
+.badge{font-size:12px;font-weight:700;border-radius:8px;padding:5px 9px;white-space:nowrap;border:0}
+.b-planned{background:var(--card2);color:var(--soft)}
 .b-sent{background:var(--warnBg);color:var(--warn)}
-.b-accepted{background:var(--blueBg);color:var(--blueText)}
+.b-accepted{background:var(--blueBg);color:var(--blue)}
 .b-done{background:var(--okBg);color:var(--ok)}
 .b-problem{background:var(--badBg);color:var(--bad)}
-.job{display:flex;gap:12px;padding:10px 14px;border-bottom:1px solid var(--bg);background:transparent;border-left:0;border-right:0;border-top:0;text-align:left;width:100%}
-.time{flex:none;width:46px;font-size:15px;font-weight:700;color:var(--blueText)}
-.note{font-size:12px;color:var(--warn)}
-.sticky-bottom{position:fixed;left:12px;right:12px;bottom:84px;z-index:6}
+.job{display:flex;gap:12px;padding:12px 16px;border:0;border-bottom:1px solid var(--line);background:transparent;text-align:left;width:100%;color:var(--text)}
+.time{flex:none;width:48px;font-size:15px;font-weight:800;color:var(--y)}
+.note{font-size:12px;color:var(--y)}
+.sticky-bottom{position:fixed;left:16px;right:16px;bottom:calc(98px + env(safe-area-inset-bottom));z-index:6}
 .empty{text-align:center;color:var(--muted);padding:40px 20px;font-size:15px}
-.toast{position:fixed;left:16px;right:16px;top:16px;background:#111418;color:#fff;border-radius:12px;padding:12px 14px;font-size:14px;z-index:50;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.toast{position:fixed;left:16px;right:16px;top:16px;background:var(--card2);color:var(--text);border-radius:16px;padding:14px 16px;font-size:14px;z-index:50;box-shadow:0 10px 30px rgba(0,0,0,.5)}
 .center{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center}
-.spin{width:28px;height:28px;border-radius:14px;border:3px solid var(--blueBg);border-top-color:var(--blue);animation:s 0.8s linear infinite}
+.spin{width:28px;height:28px;border-radius:14px;border:3px solid var(--card2);border-top-color:var(--y);animation:s .8s linear infinite}
 @keyframes s{to{transform:rotate(360deg)}}
-.back{display:flex;align-items:center;gap:4px;height:44px;border:0;background:transparent;color:var(--blueText);font-size:16px;font-weight:500;padding:0 4px}
+.cover{position:relative;height:200px;background:linear-gradient(150deg,var(--y),var(--y2));color:#fff;overflow:hidden;border-radius:0 0 28px 28px}
+.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cover .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,11,16,.1),rgba(10,11,16,.85))}
+.cover .in{position:absolute;left:18px;right:18px;bottom:16px}
+.cover .tools{position:absolute;top:12px;right:12px;display:flex;gap:6px}
+.cover .tools button{height:36px;padding:0 14px;border-radius:18px;border:0;background:rgba(10,11,16,.55);color:#fff;font-weight:600;font-size:13px;backdrop-filter:blur(8px)}
+.langs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.media{background:var(--card);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.glow{background:linear-gradient(135deg,var(--y),var(--y2));color:var(--ink);border-radius:28px;padding:16px;display:flex;flex-direction:column;gap:12px;margin:0 12px}
+.glow .sub{color:rgba(23,24,31,.65)}
+.big2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.big2 div{border-radius:20px;padding:14px 16px;background:rgba(23,24,31,.1)}
+.big2 div:first-child{background:var(--ink);color:var(--y)}
+.big2 b{display:block;font-size:40px;font-weight:800;line-height:1}
+.sec{font-size:13px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--muted);padding:14px 16px 0}
+select option{background:#1F222B;color:#F3F4F7}
 </style>
 </head>
 <body>
@@ -90,10 +124,112 @@ nav svg{stroke:currentColor}
 const API = 'https://smqysadguqufdvjgflxx.supabase.co/functions/v1/crm/api';
 const BOT = 'apartrentals_bot';
 const tg = window.Telegram && window.Telegram.WebApp;
-const S = { me: null, apts: [], members: [], tab: 'apts', tag: '', q: '', stack: [], day: '', dayKind: 'tom', cleanings: [], clLoading: false };
-const COLORS = ['#2A6FDB', '#7A4FD1', '#17866A', '#C2571A', '#B23A6B', '#3D7A99', '#8A6D1F'];
-const ST = { planned: 'Planificat', sent: 'Trimis', accepted: 'Confirmat', done: 'Gata', problem: 'Problemă' };
 
+// ---------- i18n ----------
+const I18N = {
+  ro: {
+    home: 'Apartamente', clean: 'Curățenii', tags: 'Etichete', team: 'Echipă',
+    objects: 'obiecte', search: 'Caută nume, adresă, cod…', perNight: 'L / noapte', nothing: 'Nimic găsit.',
+    noApts: 'Niciun apartament aici încă.', addHint: 'Apasă „+” ca să adaugi.',
+    newGroup: '+ Categorie', groupName: 'Numele categoriei', photo: 'Poză', rename: 'Redenumește', delGroup: 'Ștergi categoria? Apartamentele rămân, fără categorie.',
+    noGroup: 'Fără categorie',
+    edit: 'Editează', back: 'Înapoi', safe: 'Seif', door: 'Cod ușă / interfon', wifi: 'Wi-Fi', keys: 'Chei', entrance: 'Scara', floor: 'Etaj', apt: 'Ap.', price: 'Preț / noapte (L)',
+    copy: 'Copiază', copied: 'Copiat', note: 'Notă', map: 'Hartă', share: 'Trimite fișa', shareHint: '„Trimite fișa” îți trimite datele în chatul cu botul — de acolo dai Forward.',
+    shared: 'Trimis în chatul cu botul. Dă-l Forward.',
+    media: 'Poze și video cu instrucțiuni', mediaN: (n) => n ? n + ' fișiere salvate' : 'Nimic salvat încă', mediaSend: 'Trimite-mi instrucțiunile', mediaAdd: 'Adaugă din canal', mediaClear: 'Șterge', mediaSent: 'Trimise în chatul cu botul. Dă-le Forward oaspetelui.',
+    mediaStarted: 'Deschide chatul cu botul și dă Forward la postarea din canal. La final scrie /gata.', mediaClearQ: 'Ștergi toate pozele și video-urile acestui apartament?',
+    name: 'Nume', address: 'Adresă', group: 'Categorie', wifiName: 'Wi-Fi rețea', wifiPass: 'Wi-Fi parolă', keysPh: 'ex. la vecin, ap. 12', safePh: 'ex. 0707',
+    tagsField: 'Etichete (despărțite prin virgulă)', save: 'Salvează', saved: 'Salvat', del: 'Șterge', delApt: 'Ștergi apartamentul? Se șterg și curățeniile lui.', deleted: 'Șters',
+    newApt: 'Apartament nou', editApt: 'Editează apartamentul',
+    today: 'Azi', tomorrow: 'Mâine', pick: 'Alege data', add: '+ Adaugă', noCl: 'Nicio curățenie în ziua asta.', unassigned: 'Neatribuit',
+    ofFive: (n) => n + ' din 5 apartamente', over: ' — peste limită', noMaid: (n) => n + ' fără menajeră', noStart: 'Fără Start',
+    sendTo: (n) => 'Trimite lista lui ' + n, resend: 'Retrimite lista', pickMaid: 'Apasă pe un apartament ca să-i alegi menajera.', sendAll: 'Trimite tuturor listele',
+    sendQ: 'Trimiți lista în Telegram?', sendAllQ: (n) => 'Trimiți listele la ' + n + ' menajere?', sentOk: 'Trimis: ', sentFail: 'Netrimis: ', nothingToSend: 'Nimic de trimis',
+    newCl: 'Curățenie nouă', editCl: 'Editează curățenia', aptReq: 'Apartament *', choose: '— alege —', maid: 'Menajeră', time: 'Ora', clNote: 'Notă pentru menajeră', clNotePh: 'ex. Check-in 14:00 — prioritar', status: 'Status', delCl: 'Ștergi curățenia?',
+    st: { planned: 'Planificat', sent: 'Trimis', accepted: 'Confirmat', done: 'Gata', problem: 'Problemă' },
+    tagsHint: 'Le adaugi din fișa apartamentului.', noTags: 'Nicio etichetă încă.', ap: 'ap.',
+    teamHint: 'Intră doar cine e pe listă, după contul Telegram.', uname: 'username Telegram', personName: 'Nume (ex. Tatiana)', viewer: 'Vizualizare', admin: 'Admin', invite: 'Invită', invited: 'Invitat. Trimite-i linkul botului.',
+    you: ' (tu)', needStart: 'trebuie să apese Start în @' + BOT, removeQ: (n) => 'Ștergi pe ' + n + ' din echipă?',
+    howTitle: 'Cum intră cineva nou', how: '1. Îl inviți aici după username-ul de Telegram.<br>2. Îi trimiți linkul <b>t.me/' + BOT + '</b> și apasă <b>Start</b>.<br>3. De atunci primește listele și poate deschide aplicația.',
+    copyLink: 'Copiază linkul botului', roles: '<b>Admin</b> editează tot. <b>Menajeră</b> vede doar curățeniile ei și primește listele în bot. <b>Vizualizare</b> doar vede și copiază.',
+    profile: 'Profil', language: 'Limba', homeScreen: 'Pune pe ecranul telefonului', homeAdded: 'Iconița e deja pe ecran.', homeNA: 'Telegram-ul tău nu suportă asta încă — actualizează aplicația.',
+    openTg: 'Aplicația se deschide din Telegram.', cantOpen: 'Nu se poate deschide', retry: 'Încearcă din nou', uploading: 'Se încarcă poza…',
+    doneLbl: 'curățat', leftLbl: 'rămas', unsent: (n) => 'lista încă netrimisă · ' + n, whoCleans: 'Cine ce curăță', maidRole: 'Menajeră', notifyNow: 'Trimite-i acum lista în Telegram',
+    err: { need_start: 'Apasă întâi Start în chatul cu botul.', no_media: 'Nu sunt poze salvate pentru acest apartament.', bad_image: 'Poza nu a putut fi încărcată.', name_required: 'Completează numele.' },
+  },
+  ru: {
+    home: 'Квартиры', clean: 'Уборки', tags: 'Метки', team: 'Команда',
+    objects: 'объектов', search: 'Поиск: название, адрес, код…', perNight: 'L / сутки', nothing: 'Ничего не найдено.',
+    noApts: 'Здесь пока нет квартир.', addHint: 'Нажмите «+», чтобы добавить.',
+    newGroup: '+ Категория', groupName: 'Название категории', photo: 'Фото', rename: 'Переименовать', delGroup: 'Удалить категорию? Квартиры останутся без категории.',
+    noGroup: 'Без категории',
+    edit: 'Изменить', back: 'Назад', safe: 'Сейф', door: 'Код двери / домофон', wifi: 'Wi-Fi', keys: 'Ключи', entrance: 'Подъезд', floor: 'Этаж', apt: 'Кв.', price: 'Цена / сутки (L)',
+    copy: 'Копировать', copied: 'Скопировано', note: 'Заметка', map: 'Карта', share: 'Отправить карточку', shareHint: '«Отправить карточку» пришлёт данные вам в чат с ботом — оттуда перешлите.',
+    shared: 'Отправлено в чат с ботом. Перешлите его.',
+    media: 'Фото и видео-инструкции', mediaN: (n) => n ? 'Сохранено файлов: ' + n : 'Пока ничего нет', mediaSend: 'Прислать мне инструкции', mediaAdd: 'Добавить из канала', mediaClear: 'Удалить', mediaSent: 'Отправлено в чат с ботом. Перешлите гостю.',
+    mediaStarted: 'Откройте чат с ботом и перешлите пост из канала. В конце напишите /gata.', mediaClearQ: 'Удалить все фото и видео этой квартиры?',
+    name: 'Название', address: 'Адрес', group: 'Категория', wifiName: 'Wi-Fi сеть', wifiPass: 'Wi-Fi пароль', keysPh: 'напр. у соседа, кв. 12', safePh: 'напр. 0707',
+    tagsField: 'Метки (через запятую)', save: 'Сохранить', saved: 'Сохранено', del: 'Удалить', delApt: 'Удалить квартиру? Её уборки тоже удалятся.', deleted: 'Удалено',
+    newApt: 'Новая квартира', editApt: 'Редактировать квартиру',
+    today: 'Сегодня', tomorrow: 'Завтра', pick: 'Дата', add: '+ Добавить', noCl: 'В этот день уборок нет.', unassigned: 'Не назначено',
+    ofFive: (n) => n + ' из 5 квартир', over: ' — больше лимита', noMaid: (n) => n + ' без горничной', noStart: 'Нет Start',
+    sendTo: (n) => 'Отправить список: ' + n, resend: 'Отправить ещё раз', pickMaid: 'Нажмите на квартиру, чтобы выбрать горничную.', sendAll: 'Отправить всем списки',
+    sendQ: 'Отправить список в Telegram?', sendAllQ: (n) => 'Отправить списки ' + n + ' горничным?', sentOk: 'Отправлено: ', sentFail: 'Не отправлено: ', nothingToSend: 'Нечего отправлять',
+    newCl: 'Новая уборка', editCl: 'Редактировать уборку', aptReq: 'Квартира *', choose: '— выберите —', maid: 'Горничная', time: 'Время', clNote: 'Заметка для горничной', clNotePh: 'напр. заезд в 14:00 — в первую очередь', status: 'Статус', delCl: 'Удалить уборку?',
+    st: { planned: 'Запланировано', sent: 'Отправлено', accepted: 'Принято', done: 'Готово', problem: 'Проблема' },
+    tagsHint: 'Добавляются в карточке квартиры.', noTags: 'Меток пока нет.', ap: 'кв.',
+    teamHint: 'Доступ только у тех, кто в списке, по аккаунту Telegram.', uname: 'username в Telegram', personName: 'Имя (напр. Татьяна)', viewer: 'Просмотр', admin: 'Админ', invite: 'Пригласить', invited: 'Приглашено. Отправьте ссылку на бота.',
+    you: ' (вы)', needStart: 'нужно нажать Start в @' + BOT, removeQ: (n) => 'Удалить ' + n + ' из команды?',
+    howTitle: 'Как добавить человека', how: '1. Пригласите по username в Telegram.<br>2. Отправьте ссылку <b>t.me/' + BOT + '</b>, человек жмёт <b>Start</b>.<br>3. После этого он получает списки и может открыть приложение.',
+    copyLink: 'Копировать ссылку на бота', roles: '<b>Админ</b> редактирует всё. <b>Горничная</b> видит только свои уборки и получает списки в боте. <b>Просмотр</b> — только смотрит и копирует.',
+    profile: 'Профиль', language: 'Язык', homeScreen: 'Добавить на экран телефона', homeAdded: 'Иконка уже на экране.', homeNA: 'Ваш Telegram пока не поддерживает это — обновите приложение.',
+    openTg: 'Приложение открывается из Telegram.', cantOpen: 'Не удаётся открыть', retry: 'Повторить', uploading: 'Загружаю фото…',
+    doneLbl: 'убрано', leftLbl: 'осталось', unsent: (n) => 'список ещё не отправлен · ' + n, whoCleans: 'Кто что убирает', maidRole: 'Горничная', notifyNow: 'Сразу отправить список в Telegram',
+    err: { need_start: 'Сначала нажмите Start в чате с ботом.', no_media: 'Для этой квартиры нет сохранённых фото.', bad_image: 'Не удалось загрузить фото.', name_required: 'Заполните название.' },
+  },
+  en: {
+    home: 'Apartments', clean: 'Cleaning', tags: 'Tags', team: 'Team',
+    objects: 'units', search: 'Search name, address, code…', perNight: 'L / night', nothing: 'Nothing found.',
+    noApts: 'No apartments here yet.', addHint: 'Tap “+” to add one.',
+    newGroup: '+ Category', groupName: 'Category name', photo: 'Photo', rename: 'Rename', delGroup: 'Delete the category? Apartments stay, without a category.',
+    noGroup: 'No category',
+    edit: 'Edit', back: 'Back', safe: 'Key safe', door: 'Door / intercom code', wifi: 'Wi-Fi', keys: 'Keys', entrance: 'Entrance', floor: 'Floor', apt: 'Apt.', price: 'Price / night (L)',
+    copy: 'Copy', copied: 'Copied', note: 'Note', map: 'Map', share: 'Send card', shareHint: '“Send card” sends the details to your chat with the bot — forward it from there.',
+    shared: 'Sent to your chat with the bot. Forward it.',
+    media: 'Instruction photos & videos', mediaN: (n) => n ? n + ' files saved' : 'Nothing saved yet', mediaSend: 'Send me the instructions', mediaAdd: 'Add from channel', mediaClear: 'Delete', mediaSent: 'Sent to your chat with the bot. Forward them to the guest.',
+    mediaStarted: 'Open the chat with the bot and forward the channel post. Type /gata when done.', mediaClearQ: 'Delete all photos and videos for this apartment?',
+    name: 'Name', address: 'Address', group: 'Category', wifiName: 'Wi-Fi network', wifiPass: 'Wi-Fi password', keysPh: 'e.g. with neighbour, apt 12', safePh: 'e.g. 0707',
+    tagsField: 'Tags (comma separated)', save: 'Save', saved: 'Saved', del: 'Delete', delApt: 'Delete the apartment? Its cleanings are deleted too.', deleted: 'Deleted',
+    newApt: 'New apartment', editApt: 'Edit apartment',
+    today: 'Today', tomorrow: 'Tomorrow', pick: 'Pick date', add: '+ Add', noCl: 'No cleanings that day.', unassigned: 'Unassigned',
+    ofFive: (n) => n + ' of 5 apartments', over: ' — over the limit', noMaid: (n) => n + ' without a maid', noStart: 'No Start',
+    sendTo: (n) => 'Send list to ' + n, resend: 'Send again', pickMaid: 'Tap an apartment to choose its maid.', sendAll: 'Send all lists',
+    sendQ: 'Send the list on Telegram?', sendAllQ: (n) => 'Send the lists to ' + n + ' maids?', sentOk: 'Sent: ', sentFail: 'Not sent: ', nothingToSend: 'Nothing to send',
+    newCl: 'New cleaning', editCl: 'Edit cleaning', aptReq: 'Apartment *', choose: '— choose —', maid: 'Maid', time: 'Time', clNote: 'Note for the maid', clNotePh: 'e.g. check-in 14:00 — first', status: 'Status', delCl: 'Delete the cleaning?',
+    st: { planned: 'Planned', sent: 'Sent', accepted: 'Accepted', done: 'Done', problem: 'Problem' },
+    tagsHint: 'Add them in the apartment card.', noTags: 'No tags yet.', ap: 'apt.',
+    teamHint: 'Only people on this list can get in, by Telegram account.', uname: 'Telegram username', personName: 'Name (e.g. Tatiana)', viewer: 'Viewer', admin: 'Admin', invite: 'Invite', invited: 'Invited. Send them the bot link.',
+    you: ' (you)', needStart: 'must tap Start in @' + BOT, removeQ: (n) => 'Remove ' + n + ' from the team?',
+    howTitle: 'How someone joins', how: '1. Invite them here by Telegram username.<br>2. Send them <b>t.me/' + BOT + '</b> and they tap <b>Start</b>.<br>3. From then on they get the lists and can open the app.',
+    copyLink: 'Copy bot link', roles: '<b>Admin</b> edits everything. <b>Cleaner</b> sees only their cleanings and gets the lists from the bot. <b>Viewer</b> only sees and copies.',
+    profile: 'Profile', language: 'Language', homeScreen: 'Add to phone home screen', homeAdded: 'The icon is already on your screen.', homeNA: 'Your Telegram does not support this yet — update the app.',
+    openTg: 'The app opens from Telegram.', cantOpen: 'Cannot open', retry: 'Try again', uploading: 'Uploading photo…',
+    doneLbl: 'done', leftLbl: 'left', unsent: (n) => 'list not sent yet · ' + n, whoCleans: 'Who cleans what', maidRole: 'Cleaner', notifyNow: 'Send the list on Telegram now',
+    err: { need_start: 'Tap Start in the chat with the bot first.', no_media: 'No photos saved for this apartment.', bad_image: 'The photo could not be uploaded.', name_required: 'Fill in the name.' },
+  },
+};
+function pickLang() {
+  try { const s = localStorage.getItem('ar_lang'); if (I18N[s]) return s; } catch (e) {}
+  const c = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.language_code) || '';
+  return c.startsWith('ru') || c.startsWith('uk') ? 'ru' : c.startsWith('en') ? 'en' : 'ro';
+}
+let LANG = pickLang();
+const T = () => I18N[LANG];
+function setLang(l) { LANG = l; try { localStorage.setItem('ar_lang', l); } catch (e) {} document.documentElement.lang = l; render(); }
+const LOCALE = () => ({ ro: 'ro-RO', ru: 'ru-RU', en: 'en-GB' }[LANG]);
+
+const S = { me: null, groups: [], apts: [], members: [], tab: 'apts', tag: '', q: '', stack: [], day: '', dayKind: 'tom', cleanings: [], clLoading: false };
+const COLORS = ['#3B46C4', '#7A4FD1', '#17866A', '#C2571A', '#B23A6B', '#3D7A99', '#8A6D1F'];
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const isAdmin = () => S.me && S.me.role === 'admin';
@@ -101,25 +237,30 @@ const ini = (n) => (String(n || '?').trim().split(/\s+/).map((w) => w[0]).join('
 const color = (id) => COLORS[Math.abs(Number(id) || 0) % COLORS.length];
 const aptById = (id) => S.apts.find((a) => a.id === id);
 const memById = (id) => S.members.find((m) => m.id === id);
+const grpById = (id) => S.groups.find((g) => g.id === Number(id));
+const nObj = (n) => LANG === 'ru' ? n + ' ' + (n % 10 === 1 && n % 100 !== 11 ? 'объект' : [2,3,4].includes(n % 10) && ![12,13,14].includes(n % 100) ? 'объекта' : 'объектов') : LANG === 'en' ? n + (n === 1 ? ' unit' : ' units') : n + (n === 1 ? ' obiect' : ' obiecte');
+const roleName = (r) => r === 'admin' ? T().admin : r === 'maid' ? T().maidRole : T().viewer;
+const roleCls = (r) => r === 'admin' ? 'b-accepted' : r === 'maid' ? 'b-sent' : 'b-planned';
+const title = (a) => a.name || a.address || '—';
+const fmtPrice = (p) => Number(p) ? Number(p).toLocaleString(LOCALE(), { maximumFractionDigits: 0 }) + ' ' + T().perNight : '';
 function where(a) {
   const p = [];
-  if (a.entrance) p.push('Sc. ' + a.entrance);
-  if (a.floor) p.push('et. ' + a.floor);
-  if (a.apt) p.push('ap. ' + a.apt);
+  if (a.entrance) p.push(T().entrance + ' ' + a.entrance);
+  if (a.floor) p.push(T().floor.toLowerCase() + ' ' + a.floor);
+  if (a.apt) p.push(T().ap + ' ' + a.apt);
   return p.join(' · ');
 }
 function iso(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
 function addDays(n) { const d = new Date(); d.setDate(d.getDate() + n); return iso(d); }
 function dayLabel(day) {
-  const d = new Date(day + 'T12:00:00');
-  return d.toLocaleDateString('ro-RO', { weekday: 'long', day: 'numeric', month: 'long' }).replace(/^./, (c) => c.toUpperCase());
+  return new Date(day + 'T12:00:00').toLocaleDateString(LOCALE(), { weekday: 'long', day: 'numeric', month: 'long' }).replace(/^./, (c) => c.toUpperCase());
 }
 
 let toastT;
 function toast(msg) {
   let t = $('.toast');
   if (!t) { t = document.createElement('div'); t.className = 'toast'; document.body.appendChild(t); }
-  t.textContent = msg; clearTimeout(toastT); toastT = setTimeout(() => t.remove(), 2800);
+  t.textContent = msg; clearTimeout(toastT); toastT = setTimeout(() => t.remove(), 3000);
   if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
 }
 function confirmBox(msg) {
@@ -128,20 +269,19 @@ function confirmBox(msg) {
     else res(window.confirm(msg));
   });
 }
+function promptBox(msg, val) { return Promise.resolve(window.prompt(msg, val || '')); }
 async function api(action, payload) {
   const r = await fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ initData: tg ? tg.initData : '', action, payload: payload || {} }) });
   let j = {};
   try { j = await r.json(); } catch (e) {}
-  if (!r.ok) throw new Error(j.error || ('Eroare ' + r.status));
+  if (!r.ok) throw new Error((T().err[j.error]) || j.error || ('Error ' + r.status));
   return j;
 }
-async function run(fn) {
-  try { return await fn(); } catch (e) { toast(e.message || 'Eroare'); throw e; }
-}
+async function run(fn) { try { return await fn(); } catch (e) { toast(e.message || 'Error'); } }
 async function copy(text) {
   try { await navigator.clipboard.writeText(text); }
   catch (e) { const t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); }
-  toast('Copiat: ' + text);
+  toast(T().copied + ': ' + text);
 }
 
 const IC = {
@@ -149,10 +289,11 @@ const IC = {
   clean: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8z"/><path d="M18 15l.9 2.1L21 18l-2.1.9L18 21l-.9-2.1L15 18l2.1-.9z"/></svg>',
   tag: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 12V4h8l9 9-8 8z"/><circle cx="7.5" cy="8" r="1.5"/></svg>',
   team: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 010 6.8M18 14.8c1.8.8 3 2.6 3.5 5.2"/></svg>',
-  plus: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
-  search: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5F6672" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>',
-  send: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M21 3L3 10.5l7 2.5 2.5 7z"/><path d="M10 13l5-5"/></svg>',
-  back: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F5BBF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
+  plus: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+  search: (c) => `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="${c || '#62657A'}" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>`,
+  send: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M21 3L3 10.5l7 2.5 2.5 7z"/><path d="M10 13l5-5"/></svg>',
+  building: '<svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V5l8-2v18M12 7l8 2v12M2 21h20"/><path d="M7 8h2M7 12h2M7 16h2M15 12h2M15 16h2"/></svg>',
+  back: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
 };
 
 // ---------- navigation ----------
@@ -163,118 +304,156 @@ if (tg) tg.BackButton.onClick(() => pop());
 
 function render() {
   const app = $('#app');
+  if (!S.me) return;
   const v = S.stack[S.stack.length - 1];
   if (tg) { if (v) tg.BackButton.show(); else tg.BackButton.hide(); }
   if (v) { app.innerHTML = renderView(v); bindView(v); return; }
   let html = '';
-  if (S.tab === 'apts') html = renderApts();
+  if (S.tab === 'apts') html = renderHome();
   if (S.tab === 'clean') html = renderClean();
   if (S.tab === 'tags') html = renderTags();
   if (S.tab === 'team') html = renderTeam();
-  html += '<nav>' +
-    navBtn('apts', IC.home, 'Apartamente') + navBtn('clean', IC.clean, 'Curățenii') +
-    navBtn('tags', IC.tag, 'Etichete') + navBtn('team', IC.team, 'Echipă') + '</nav>';
+  html += '<nav>' + navBtn('apts', IC.home, T().home) + navBtn('clean', IC.clean, T().clean) + navBtn('tags', IC.tag, T().tags) + navBtn('team', IC.team, T().team) + '</nav>';
   app.innerHTML = html;
   bindTab();
 }
 const navBtn = (t, icon, label) => `<button data-tab="${t}" class="${S.tab === t ? 'on' : ''}">${icon}${label}</button>`;
-function backBar(title, right) {
-  return `<div class="top" style="padding:8px 8px 8px"><div class="row between">${tg && tg.initData ? '<span></span>' : `<button class="back" data-act="back">${IC.back}Înapoi</button>`}${right || ''}</div>${title ? `<h2 style="padding:0 8px 4px">${esc(title)}</h2>` : ''}</div>`;
+function backBar(ttl, right) {
+  const inTg = tg && tg.initData;
+  return `<div class="top" style="padding:8px 8px 10px"><div class="row between">${inTg ? '<span></span>' : `<button class="btn sm ghost" data-act="back">${IC.back}${T().back}</button>`}${right || ''}</div>${ttl ? `<h2 style="padding:0 8px">${esc(ttl)}</h2>` : ''}</div>`;
 }
 
-// ---------- apartments ----------
-function filteredApts() {
-  const q = S.q.trim().toLowerCase();
-  return S.apts.filter((a) => {
-    if (S.tag && !(a.tags || []).some((t) => t.toLowerCase() === S.tag.toLowerCase())) return false;
-    if (!q) return true;
-    return [a.name, a.address, a.apt, a.door_code, (a.tags || []).join(' ')].join(' ').toLowerCase().includes(q);
-  });
+// ---------- home: categories ----------
+function aptsIn(gid) {
+  const altele = S.groups.find((g) => g.name === 'Altele');
+  return S.apts.filter((a) => a.group_id === gid || (!a.group_id && altele && gid === altele.id) || (!a.group_id && !altele && gid === 0));
 }
+function matchQ(a, q) { return [a.name, a.address, a.apt, a.door_code, a.safe_code, (a.tags || []).join(' ')].join(' ').toLowerCase().includes(q); }
+function aptCard(a) {
+  return `<button class="card" data-apt="${a.id}">
+    <div class="row between" style="align-items:flex-start">
+      <div class="col"><span class="name">${esc(title(a))}</span>${a.address && a.address !== a.name ? `<span class="sub">${esc(a.address)}</span>` : ''}</div>
+      ${a.safe_code ? `<span class="code">${esc(T().safe)} ${esc(a.safe_code)}</span>` : a.door_code ? `<span class="code">${esc(a.door_code)}</span>` : ''}
+    </div>
+    <div class="row wrap" style="gap:6px">
+      ${a.price ? `<span class="price">${esc(fmtPrice(a.price))}</span>` : ''}
+      ${where(a) ? `<span class="sub">· ${esc(where(a))}</span>` : ''}
+      ${(a.tags || []).map((t) => `<span class="tag">#${esc(t)}</span>`).join('')}
+      ${a.media_count ? '<span class="tag">▶ ' + a.media_count + '</span>' : ''}
+    </div>
+  </button>`;
+}
+function homeResults() {
+  const q = S.q.trim().toLowerCase();
+  if (!q) return `<div class="groups">${S.groups.map((g) => {
+      const n = aptsIn(g.id).length;
+      return `<button class="gcard" data-group="${g.id}">
+        ${g.photo_url ? `<img src="${esc(g.photo_url)}" alt="" loading="lazy">` : `<div class="ph">${IC.building}</div>`}
+        <div class="shade"></div>
+        <div class="lbl"><b>${esc(g.name)}</b><span>${nObj(n)}</span></div>
+      </button>`;
+    }).join('')}${isAdmin() ? `<button class="gcard gadd" data-act="newgroup">${T().newGroup}</button>` : ''}</div>`;
+  const list = S.apts.filter((a) => matchQ(a, q));
+  return `<div class="list">${list.length ? list.map(aptCard).join('') : `<div class="empty">${T().nothing}</div>`}</div>`;
+}
+function renderHome() {
+  return `
+  <div class="hero">
+    <div class="row between">
+      <div class="col"><h1>ApartRentals</h1><span class="sub">${nObj(S.apts.length)}</span></div>
+      <div class="row">
+        <button class="pill" data-act="profile">${LANG.toUpperCase()}</button>
+        <button class="av" style="background:${color(S.me.id)};width:44px;height:44px;border-radius:22px" data-act="profile" aria-label="${T().profile}">${esc(ini(S.me.name))}</button>
+      </div>
+    </div>
+    <label class="search">${IC.search('#9A9FAD')}<input id="q" type="search" placeholder="${esc(T().search)}" aria-label="${esc(T().search)}" value="${esc(S.q)}"></label>
+  </div>
+  <div id="homeres">${homeResults()}</div>`;
+}
+
+function renderGroup(g) {
+  const all = aptsIn(g.id);
+  const tagSet = new Map();
+  all.forEach((a) => (a.tags || []).forEach((t) => tagSet.set(t.toLowerCase(), t)));
+  const list = all.filter((a) => !S.tag || (a.tags || []).some((t) => t.toLowerCase() === S.tag.toLowerCase()))
+    .sort((a, b) => title(a).localeCompare(title(b), LOCALE(), { numeric: true }));
+  return `
+  <div class="cover">
+    ${g.photo_url ? `<img src="${esc(g.photo_url)}" alt="">` : ''}
+    <div class="shade"></div>
+    <div class="tools">
+      ${!(tg && tg.initData) ? `<button data-act="back">${T().back}</button>` : ''}
+      ${isAdmin() ? `<button data-act="gphoto">${T().photo}</button><button data-act="grename">${T().rename}</button>` : ''}
+    </div>
+    <div class="in"><div class="col"><h1>${esc(g.name)}</h1><span style="opacity:.85;font-size:14px">${nObj(all.length)}</span></div></div>
+    <input type="file" id="gfile" accept="image/*" hidden>
+  </div>
+  ${tagSet.size ? `<div class="top" style="position:static"><div class="chips"><button class="chip ${S.tag ? '' : 'on'}" data-tag="">∗</button>${[...tagSet.values()].map((t) => `<button class="chip ${S.tag.toLowerCase() === t.toLowerCase() ? 'on' : ''}" data-tag="${esc(t)}">#${esc(t)}</button>`).join('')}</div></div>` : ''}
+  <div class="list">${list.length ? list.map(aptCard).join('') : `<div class="empty">${T().noApts}${isAdmin() ? '<br>' + T().addHint : ''}</div>`}</div>
+  ${isAdmin() ? `<button class="fab" style="bottom:calc(24px + env(safe-area-inset-bottom))" data-act="newapt" aria-label="${T().newApt}">${IC.plus}</button>` : ''}`;
+}
+
+function renderAptDetail(a) {
+  const g = grpById(a.group_id);
+  const rows = [];
+  if (a.door_code) rows.push([T().door, a.door_code]);
+  if (a.wifi_name || a.wifi_pass) rows.push([T().wifi + (a.wifi_name ? ' · ' + a.wifi_name : ''), a.wifi_pass || a.wifi_name]);
+  if (a.keys) rows.push([T().keys, a.keys]);
+  return backBar('', isAdmin() ? `<button class="btn sm soft" data-act="editapt">${T().edit}</button>` : '') + `
+  <div class="page">
+    <div class="box" style="padding:16px;display:flex;flex-direction:column;gap:8px">
+      ${g ? `<span class="sub" style="font-weight:600;text-transform:uppercase;letter-spacing:.5px">${esc(g.name)}</span>` : ''}
+      <h2>${esc(title(a))}</h2>
+      ${a.address && a.address !== a.name ? `<span style="font-size:16px;color:var(--soft)">${esc(a.address)}</span>` : ''}
+      ${a.price ? `<span class="price" style="font-weight:600">${esc(fmtPrice(a.price))}</span>` : ''}
+      ${(a.tags || []).length ? `<div class="row wrap" style="gap:6px">${a.tags.map((t) => `<span class="tagb">#${esc(t)}</span>`).join('')}</div>` : ''}
+    </div>
+    ${a.safe_code ? `<div class="safe"><div class="col"><span class="lbl">${T().safe}</span><span class="big">${esc(a.safe_code)}</span></div><button class="btn sm" data-copysafe="1">${T().copy}</button></div>` : ''}
+    ${(a.entrance || a.floor || a.apt) ? `<div class="grid3">
+      <div class="stat"><span class="lbl">${T().entrance}</span><b>${esc(a.entrance || '—')}</b></div>
+      <div class="stat"><span class="lbl">${T().floor}</span><b>${esc(a.floor || '—')}</b></div>
+      <div class="stat"><span class="lbl">${T().apt}</span><b>${esc(a.apt || '—')}</b></div></div>` : ''}
+    ${rows.length ? `<div class="box">${rows.map((r, i) => `
+      <div class="item"><div class="col" style="flex:1"><span class="lbl">${esc(r[0])}</span><span class="val">${esc(r[1])}</span></div>
+      <button class="btn sm soft" data-copy="${i}">${T().copy}</button></div>`).join('')}</div>` : ''}
+    <div class="media">
+      <div class="row between"><div class="col"><span style="font-weight:600">${T().media}</span><span class="sub">${T().mediaN(a.media_count || 0)}</span></div>
+      ${isAdmin() && a.media_count ? `<button class="btn sm danger" data-act="mclear">${T().mediaClear}</button>` : ''}</div>
+      ${a.media_count ? `<button class="btn full" data-act="msend">${IC.send}${T().mediaSend}</button>` : ''}
+      ${isAdmin() ? `<button class="btn full ${a.media_count ? 'ghost' : 'soft'}" data-act="madd">${T().mediaAdd}</button>` : ''}
+    </div>
+    ${a.note ? `<div class="box" style="padding:14px 16px;display:flex;flex-direction:column;gap:6px"><span class="lbl">${T().note}</span><span style="white-space:pre-line;color:var(--soft)">${esc(a.note)}</span></div>` : ''}
+    <div class="grid2">
+      <button class="btn ghost" data-act="map">${T().map}</button>
+      <button class="btn ghost" data-act="share">${T().share}</button>
+    </div>
+    <span class="sub" style="text-align:center">${T().shareHint}</span>
+  </div>`;
+}
+
 function allTags() {
   const m = new Map();
   for (const a of S.apts) for (const t of a.tags || []) { const k = t.toLowerCase(); const e = m.get(k) || { name: t, count: 0 }; e.count++; m.set(k, e); }
   return [...m.values()].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
 }
-function aptCards() {
-  const list = filteredApts();
-  if (!S.apts.length) return `<div class="empty">Niciun apartament încă.${isAdmin() ? '<br>Apasă „+” ca să-l adaugi pe primul.' : ''}</div>`;
-  if (!list.length) return '<div class="empty">Nimic găsit.</div>';
-  return list.map((a) => `
-    <button class="card" data-apt="${a.id}">
-      <div class="row between" style="align-items:flex-start">
-        <div style="display:flex;flex-direction:column;gap:2px;min-width:0">
-          <span class="name">${esc(a.name || a.address)}</span>
-          <span class="addr">${esc(a.address)}</span>
-        </div>
-        ${a.door_code ? `<span class="code">${esc(a.door_code)}</span>` : ''}
-      </div>
-      <div class="row wrap" style="gap:6px">
-        ${where(a) ? `<span class="sub">${esc(where(a))}</span>` : ''}
-        ${(a.tags || []).map((t) => `<span class="tag">#${esc(t)}</span>`).join('')}
-      </div>
-    </button>`).join('');
-}
-function renderApts() {
-  const tags = allTags();
-  const n = filteredApts().length;
-  return `
-  <div class="top">
-    <div class="row between">
-      <div style="display:flex;flex-direction:column;gap:2px"><h1>Apartamente</h1><span class="sub" id="cnt">${S.tag ? n + ' cu #' + esc(S.tag) : S.apts.length + ' apartamente'}</span></div>
-      <span class="av" style="background:${color(S.me.id)};width:44px;height:44px;border-radius:22px">${esc(ini(S.me.name))}</span>
-    </div>
-    <label class="search">${IC.search}<input id="q" type="search" placeholder="Caută adresă, nume, cod…" aria-label="Caută" value="${esc(S.q)}"></label>
-    ${tags.length ? `<div class="chips"><button class="chip ${S.tag ? '' : 'on'}" data-tag="">Toate</button>${tags.map((t) => `<button class="chip ${S.tag.toLowerCase() === t.name.toLowerCase() ? 'on' : ''}" data-tag="${esc(t.name)}">#${esc(t.name)}</button>`).join('')}</div>` : ''}
-  </div>
-  <div class="list" id="aptlist">${aptCards()}</div>
-  ${isAdmin() ? `<button class="fab" data-act="newapt" aria-label="Adaugă apartament">${IC.plus}</button>` : ''}`;
-}
-
-function renderAptDetail(a) {
-  const rows = [];
-  if (a.door_code) rows.push(['Cod ușă / interfon', a.door_code]);
-  if (a.wifi_name || a.wifi_pass) rows.push(['Wi-Fi' + (a.wifi_name ? ' · ' + a.wifi_name : ''), a.wifi_pass || a.wifi_name]);
-  if (a.keys) rows.push(['Chei', a.keys]);
-  return backBar('', isAdmin() ? `<button class="btn sm soft" data-act="editapt">Editează</button>` : '') + `
-  <div class="page">
-    <div class="box" style="padding:16px;display:flex;flex-direction:column;gap:10px">
-      <h2>${esc(a.name || a.address)}</h2>
-      <span style="font-size:16px;color:var(--soft)">${esc(a.address)}</span>
-      ${(a.tags || []).length ? `<div class="row wrap" style="gap:6px">${a.tags.map((t) => `<span class="tagb">#${esc(t)}</span>`).join('')}</div>` : ''}
-    </div>
-    ${(a.entrance || a.floor || a.apt) ? `<div class="grid3">
-      <div class="stat"><span class="lbl">Scara</span><b>${esc(a.entrance || '—')}</b></div>
-      <div class="stat"><span class="lbl">Etaj</span><b>${esc(a.floor || '—')}</b></div>
-      <div class="stat"><span class="lbl">Apartament</span><b>${esc(a.apt || '—')}</b></div></div>` : ''}
-    ${rows.length ? `<div class="box">${rows.map((r, i) => `
-      <div class="item"><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span class="lbl">${esc(r[0])}</span><span class="val">${esc(r[1])}</span></div>
-      <button class="btn sm soft" data-copy="${i}">Copiază</button></div>`).join('')}</div>` : ''}
-    ${a.note ? `<div class="box" style="padding:14px 16px;display:flex;flex-direction:column;gap:6px"><span class="lbl">Notă</span><span style="white-space:pre-line;color:var(--soft)">${esc(a.note)}</span></div>` : ''}
-    <div class="grid2">
-      <button class="btn" data-act="map">Hartă</button>
-      <button class="btn ghost" data-act="share">Trimite fișa</button>
-    </div>
-    <span class="sub" style="text-align:center">„Trimite fișa” îți trimite datele în chatul cu bot, ca să le dai mai departe (Forward).</span>
-  </div>`;
-}
-
-function renderAptForm(a) {
-  a = a || {};
-  const f = (k, label, ph, type) => `<label class="field"><span>${label}</span><input name="${k}" type="${type || 'text'}" value="${esc(a[k] || '')}" placeholder="${esc(ph || '')}"></label>`;
-  return backBar(a.id ? 'Editează apartamentul' : 'Apartament nou') + `
+function renderAptForm(a, gid) {
+  a = a || { group_id: gid };
+  const f = (k, label, ph, type, extra) => `<label class="field"><span>${label}</span><input name="${k}" type="${type || 'text'}" value="${esc(a[k] == null ? '' : a[k])}" placeholder="${esc(ph || '')}" ${extra || ''}></label>`;
+  return backBar(a.id ? T().editApt : T().newApt) + `
   <form class="page form" id="aptform">
-    ${f('name', 'Nume intern', 'ex. Sky Loft')}
-    ${f('address', 'Adresă *', 'ex. str. Ismail 46')}
-    <div class="grid3">${f('entrance', 'Scara', '2')}${f('floor', 'Etaj', '9')}${f('apt', 'Ap.', '45')}</div>
-    ${f('door_code', 'Cod ușă / interfon', 'ex. 45K1234')}
-    <div class="grid2">${f('wifi_name', 'Wi-Fi rețea', '')}${f('wifi_pass', 'Wi-Fi parolă', '')}</div>
-    ${f('keys', 'Chei', 'ex. seif la ușă · 0707')}
-    <label class="field"><span>Etichete (despărțite prin virgulă)</span><input name="tags" value="${esc((a.tags || []).join(', '))}" placeholder="Centru, zilnic"></label>
-    ${allTags().length ? `<div class="row wrap" style="gap:6px">${allTags().slice(0, 16).map((t) => `<button type="button" class="tag" data-addtag="${esc(t.name)}" style="border:0;height:32px">+ #${esc(t.name)}</button>`).join('')}</div>` : ''}
-    <label class="field"><span>Notă</span><textarea name="note">${esc(a.note || '')}</textarea></label>
-    <button class="btn full" type="submit">Salvează</button>
-    ${a.id ? '<button class="btn danger full" type="button" data-act="delapt">Șterge apartamentul</button>' : ''}
+    ${f('name', T().name, 'Дога 302')}
+    <label class="field"><span>${T().group}</span><select name="group_id"><option value="">${T().noGroup}</option>${S.groups.map((g) => `<option value="${g.id}" ${g.id === a.group_id ? 'selected' : ''}>${esc(g.name)}</option>`).join('')}</select></label>
+    ${f('address', T().address, 'str. Ismail 46')}
+    <div class="grid3">${f('entrance', T().entrance, '2')}${f('floor', T().floor, '9')}${f('apt', T().apt, '45')}</div>
+    <div class="grid2">${f('safe_code', T().safe, T().safePh)}${f('door_code', T().door, '45K1234')}</div>
+    ${f('keys', T().keys, T().keysPh)}
+    <div class="grid2">${f('wifi_name', T().wifiName, '')}${f('wifi_pass', T().wifiPass, '')}</div>
+    ${f('price', T().price, '1000', 'number', 'inputmode="numeric" min="0" step="10"')}
+    <label class="field"><span>${T().tagsField}</span><input name="tags" value="${esc((a.tags || []).join(', '))}" placeholder="parcare, 4 pers"></label>
+    ${allTags().length ? `<div class="row wrap" style="gap:6px">${allTags().slice(0, 16).map((t) => `<button type="button" class="tag" data-addtag="${esc(t.name)}" style="height:32px">+ #${esc(t.name)}</button>`).join('')}</div>` : ''}
+    <label class="field"><span>${T().note}</span><textarea name="note">${esc(a.note || '')}</textarea></label>
+    <button class="btn full" type="submit">${T().save}</button>
+    ${a.id ? `<button class="btn danger full" type="button" data-act="delapt">${T().del}</button>` : ''}
   </form>`;
 }
 
@@ -282,63 +461,62 @@ function renderAptForm(a) {
 async function loadCleanings() {
   if (!S.day) S.day = addDays(1);
   S.clLoading = true; if (S.tab === 'clean' && !S.stack.length) render();
-  try { const j = await api('cl.list', { day: S.day }); S.cleanings = j.cleanings; }
-  catch (e) { toast(e.message); }
+  try { const j = await api('cl.list', { day: S.day }); S.cleanings = j.cleanings; } catch (e) { toast(e.message); }
   S.clLoading = false; if (S.tab === 'clean' && !S.stack.length) render();
 }
-function groups() {
+function groupsCl() {
   const map = new Map();
   for (const c of S.cleanings) { const k = c.maid_id || 0; if (!map.has(k)) map.set(k, []); map.get(k).push(c); }
   const out = [];
-  for (const [k, jobs] of map) {
-    jobs.sort((a, b) => (a.time || '99').localeCompare(b.time || '99'));
-    out.push({ id: k, m: k ? memById(k) : null, jobs });
-  }
+  for (const [k, jobs] of map) { jobs.sort((a, b) => (a.time || '99').localeCompare(b.time || '99')); out.push({ id: k, m: k ? memById(k) : null, jobs }); }
   out.sort((a, b) => (a.id === 0) - (b.id === 0) || String(a.m && a.m.name).localeCompare(String(b.m && b.m.name)));
   return out;
 }
 function renderClean() {
-  const g = groups();
+  const g = groupsCl();
   const assigned = S.cleanings.filter((c) => c.maid_id).length;
-  const seg = (k, label) => `<button class="${S.dayKind === k ? 'on' : ''}" data-day="${k}">${label}${k === 'pick' ? '<input type="date" id="pickday" aria-label="Alege data">' : ''}</button>`;
+  const seg = (k, label) => `<button class="${S.dayKind === k ? 'on' : ''}" data-day="${k}">${label}${k === 'pick' ? '<input type="date" id="pickday" aria-label="' + T().pick + '">' : ''}</button>`;
+  const done = S.cleanings.filter((c) => c.status === 'done').length;
+  const unsent = S.cleanings.filter((c) => c.maid_id && c.status === 'planned').length;
   return `
-  <div class="top">
-    <div class="row between" style="align-items:flex-end">
-      <div style="display:flex;flex-direction:column;gap:2px"><h1>Curățenii</h1><span class="sub">${esc(dayLabel(S.day || addDays(1)))} · ${S.cleanings.length} ap.</span></div>
-      ${isAdmin() ? '<button class="btn sm soft" data-act="newcl">+ Adaugă</button>' : ''}
-    </div>
-    <div class="seg">${seg('today', 'Azi')}${seg('tom', 'Mâine')}${seg('pick', S.dayKind === 'pick' ? new Date(S.day + 'T12:00:00').toLocaleDateString('ro-RO', { day: 'numeric', month: 'short' }) : 'Alege data')}</div>
+  <div class="hero"><div class="row between"><h1>${T().clean}</h1>${isAdmin() ? `<button class="pill" data-act="newcl">${T().add}</button>` : ''}</div></div>
+  <div class="glow">
+    <div class="seg">${seg('today', T().today)}${seg('tom', T().tomorrow)}${seg('pick', S.dayKind === 'pick' ? new Date(S.day + 'T12:00:00').toLocaleDateString(LOCALE(), { day: 'numeric', month: 'short' }) : T().pick)}</div>
+    <span style="text-align:center;font-weight:700;font-size:17px">${esc(dayLabel(S.day || addDays(1)))}</span>
+    <div class="big2"><div><b>${done}</b>${T().doneLbl}</div><div><b>${S.cleanings.length - done}</b>${T().leftLbl}</div></div>
+    ${unsent ? `<span class="badge" style="background:var(--ink);color:#F3A15F;align-self:flex-start;padding:9px 14px;border-radius:16px;font-size:14px">✉ ${T().unsent(unsent)}</span>` : ''}
   </div>
+  <div class="sec">${T().whoCleans}</div>
   <div class="list" style="gap:14px;padding-bottom:170px">
     ${S.clLoading && !S.cleanings.length ? '<div class="center" style="min-height:200px"><div class="spin"></div></div>' :
-      !g.length ? `<div class="empty">Nicio curățenie în ziua asta.${isAdmin() ? '<br>Apasă „+ Adaugă”.' : ''}</div>` :
+      !g.length ? `<div class="empty">${T().noCl}</div>` :
       g.map((x) => {
-        const name = x.m ? x.m.name : 'Neatribuit';
+        const name = x.m ? x.m.name : T().unassigned;
         const allSent = x.jobs.every((j) => j.status !== 'planned');
         return `<div class="box">
           <div class="item">
-            <span class="av" style="background:${x.m ? color(x.m.id) : '#9AA0AA'}">${x.m ? esc(ini(name)) : '?'}</span>
-            <div style="flex:1;display:flex;flex-direction:column;gap:1px"><span class="name">${esc(name)}</span>
-            <span class="sub">${x.m ? x.jobs.length + ' din 5 apartamente' + (x.jobs.length > 5 ? ' — peste limită' : '') : x.jobs.length + ' fără menajeră'}</span></div>
-            ${x.m && x.m.started === false ? '<span class="badge b-problem">Fără Start</span>' : ''}
+            <span class="av" style="background:${x.m ? color(x.m.id) : '#9A9CAE'}">${x.m ? esc(ini(name)) : '?'}</span>
+            <div class="col" style="flex:1"><span class="name">${esc(name)}</span>
+            <span class="sub">${x.m ? T().ofFive(x.jobs.length) + (x.jobs.length > 5 ? T().over : '') : T().noMaid(x.jobs.length)}</span></div>
+            ${x.m && x.m.started === false ? `<span class="badge b-problem">${T().noStart}</span>` : ''}
           </div>
           ${x.jobs.map((j) => { const a = aptById(j.apartment_id) || {}; return `
             <button class="job" data-cl="${j.id}">
               <span class="time">${esc(j.time || '—')}</span>
-              <div style="flex:1;display:flex;flex-direction:column;gap:2px;min-width:0">
-                <span style="font-size:15px;font-weight:600">${esc(a.address || '?')}</span>
-                <span class="sub">${esc([where(a), a.door_code ? 'cod ' + a.door_code : ''].filter(Boolean).join(' · '))}</span>
+              <div class="col" style="flex:1;gap:2px">
+                <span style="font-size:15px;font-weight:600">${esc(title(a))}</span>
+                <span class="sub">${esc([where(a), a.safe_code ? T().safe + ' ' + a.safe_code : '', a.door_code ? a.door_code : ''].filter(Boolean).join(' · '))}</span>
                 ${j.note ? `<span class="note">${esc(j.note)}</span>` : ''}
               </div>
-              <span class="badge b-${j.status}">${ST[j.status]}</span>
+              <span class="badge b-${j.status}" style="align-self:flex-start">${T().st[j.status]}</span>
             </button>`; }).join('')}
           ${isAdmin() ? `<div style="padding:10px 14px">${x.m
-            ? `<button class="btn full ${allSent ? 'ghost' : 'soft'}" data-sendmaid="${x.m.id}">${allSent ? 'Retrimite lista' : 'Trimite lista lui ' + esc(name.split(' ')[0])}</button>`
-            : '<span class="sub">Apasă pe un apartament ca să-i alegi menajera.</span>'}</div>` : ''}
+            ? `<button class="btn full ${allSent ? 'ghost' : 'soft'}" data-sendmaid="${x.m.id}">${allSent ? T().resend : T().sendTo(esc(name.split(' ')[0]))}</button>`
+            : `<span class="sub">${T().pickMaid}</span>`}</div>` : ''}
         </div>`;
       }).join('')}
   </div>
-  ${isAdmin() && assigned ? `<div class="sticky-bottom"><button class="btn full" style="height:52px;font-size:16px;box-shadow:0 4px 14px rgba(42,111,219,.3)" data-act="sendall">${IC.send}Trimite tuturor listele</button></div>` : ''}`;
+  ${isAdmin() && assigned ? `<div class="sticky-bottom"><button class="btn full" style="height:52px;font-size:16px;box-shadow:0 6px 16px rgba(32,34,72,.3)" data-act="sendall">${IC.send}${T().sendAll}</button></div>` : ''}`;
 }
 function nextSlot(maidId) {
   const times = S.cleanings.filter((c) => (c.maid_id || 0) === (Number(maidId) || 0)).map((c) => c.time).filter(Boolean).sort();
@@ -348,136 +526,186 @@ function nextSlot(maidId) {
 }
 function renderClForm(c) {
   c = c || {};
-  const maids = S.members;
-  const apts = [...S.apts].sort((a, b) => (a.name || a.address).localeCompare(b.name || b.address));
-  return backBar(c.id ? 'Editează curățenia' : 'Curățenie nouă · ' + dayLabel(S.day)) + `
+  const apts = [...S.apts].sort((a, b) => title(a).localeCompare(title(b), LOCALE(), { numeric: true }));
+  return backBar((c.id ? T().editCl : T().newCl) + ' · ' + dayLabel(S.day)) + `
   <form class="page form" id="clform">
-    <label class="field"><span>Apartament *</span><select name="apartment_id" required>
-      <option value="">— alege —</option>
-      ${apts.map((a) => `<option value="${a.id}" ${a.id === c.apartment_id ? 'selected' : ''}>${esc((a.name ? a.name + ' — ' : '') + a.address + (a.apt ? ', ap. ' + a.apt : ''))}</option>`).join('')}
+    <label class="field"><span>${T().aptReq}</span><select name="apartment_id" required>
+      <option value="">${T().choose}</option>
+      ${S.groups.map((g) => { const items = apts.filter((a) => aptsIn(g.id).includes(a)); return items.length ? `<optgroup label="${esc(g.name)}">${items.map((a) => `<option value="${a.id}" ${a.id === c.apartment_id ? 'selected' : ''}>${esc(title(a))}</option>`).join('')}</optgroup>` : ''; }).join('')}
     </select></label>
-    <label class="field"><span>Menajeră</span><select name="maid_id">
-      <option value="">Neatribuit</option>
-      ${maids.map((m) => `<option value="${m.id}" ${m.id === c.maid_id ? 'selected' : ''}>${esc(m.name)}${m.username ? ' (@' + esc(m.username) + ')' : ''}</option>`).join('')}
+    <label class="field"><span>${T().maid}</span><select name="maid_id">
+      <option value="">${T().unassigned}</option>
+      ${[...S.members].sort((a, b) => (b.role === 'maid') - (a.role === 'maid')).map((m) => `<option value="${m.id}" ${m.id === c.maid_id ? 'selected' : ''}>${esc(m.name)}${m.username ? ' (@' + esc(m.username) + ')' : ''}</option>`).join('')}
     </select></label>
-    <label class="field"><span>Ora</span><input name="time" type="time" value="${esc(c.time || nextSlot(c.maid_id))}"></label>
-    <label class="field"><span>Notă pentru menajeră</span><input name="note" value="${esc(c.note || '')}" placeholder="ex. Check-in 14:00 — prioritar"></label>
-    ${c.id ? `<span class="sub">Status: <span class="badge b-${c.status}">${ST[c.status]}</span></span>` : ''}
-    <button class="btn full" type="submit">Salvează</button>
-    ${c.id ? '<button class="btn danger full" type="button" data-act="delcl">Șterge curățenia</button>' : ''}
+    <label class="field"><span>${T().time}</span><input name="time" type="time" value="${esc(c.time || nextSlot(c.maid_id))}"></label>
+    <label class="field"><span>${T().clNote}</span><input name="note" value="${esc(c.note || '')}" placeholder="${esc(T().clNotePh)}"></label>
+    <label class="check"><input type="checkbox" name="notify" ${c.id ? '' : 'checked'}>${T().notifyNow}</label>
+    ${c.id ? `<span class="sub">${T().status}: <span class="badge b-${c.status}">${T().st[c.status]}</span></span>` : ''}
+    <button class="btn full" type="submit">${T().save}</button>
+    ${c.id ? `<button class="btn danger full" type="button" data-act="delcl">${T().del}</button>` : ''}
   </form>`;
 }
 
-// ---------- tags & team ----------
+// ---------- tags, team, profile ----------
 function renderTags() {
   const tags = allTags();
   return `
-  <div class="top"><div style="display:flex;flex-direction:column;gap:2px"><h1>Etichete</h1><span class="sub">Le adaugi din fișa apartamentului. Un apartament poate avea oricâte.</span></div></div>
+  <div class="hero"><div class="col"><h1>${T().tags}</h1><span class="sub">${T().tagsHint}</span></div></div>
   <div class="list">
-    ${!tags.length ? '<div class="empty">Nicio etichetă încă.</div>' : `<div class="box">${tags.map((t) => `
+    ${!tags.length ? `<div class="empty">${T().noTags}</div>` : `<div class="box">${tags.map((t) => `
       <button class="item" data-gotag="${esc(t.name)}" style="width:100%;border-left:0;border-right:0;border-top:0;background:transparent;justify-content:space-between">
-        <span style="font-size:16px;font-weight:500">#${esc(t.name)}</span><span class="sub">${t.count} ap. ›</span>
+        <span style="font-size:16px;font-weight:500">#${esc(t.name)}</span><span class="sub">${t.count} ›</span>
       </button>`).join('')}</div>`}
   </div>`;
 }
 function renderTeam() {
   return `
-  <div class="top">
-    <div style="display:flex;flex-direction:column;gap:2px"><h1>Echipa</h1><span class="sub">Intră doar cine e pe listă, după contul Telegram.</span></div>
+  <div class="hero">
+    <div class="col"><h1>${T().team}</h1><span class="sub">${T().teamHint}</span></div>
     ${isAdmin() ? `<form id="invite" class="form" style="gap:8px">
-      <div class="row"><label class="search" style="flex:1"><span style="color:var(--muted)">@</span><input name="username" placeholder="username Telegram" aria-label="Username Telegram" autocapitalize="off" autocorrect="off"></label></div>
-      <div class="row"><label class="search" style="flex:1"><input name="name" placeholder="Nume (ex. Tatiana)" aria-label="Nume"></label>
-      <select name="role" aria-label="Rol" style="height:44px;border-radius:12px;border:1px solid #D6D9E0;background:#fff;padding:0 8px"><option value="viewer">Vizualizare</option><option value="admin">Admin</option></select>
-      <button class="btn" type="submit">Invită</button></div>
+      <label class="search"><span style="color:var(--muted)">@</span><input name="username" placeholder="${T().uname}" aria-label="${T().uname}" autocapitalize="off" autocorrect="off"></label>
+      <div class="grid2"><label class="search"><input name="name" placeholder="${T().personName}" aria-label="${T().personName}"></label>
+      <select name="role" aria-label="Role" style="height:48px;border-radius:16px;border:0;background:var(--card);color:var(--text);padding:0 12px;min-width:0"><option value="maid">${T().maidRole}</option><option value="viewer">${T().viewer}</option><option value="admin">${T().admin}</option></select></div>
+      <button class="btn full" type="submit">${T().invite}</button>
     </form>` : ''}
   </div>
   <div class="list">
     <div class="box">${S.members.map((m) => `
       <div class="item">
         <span class="av" style="background:${color(m.id)}">${esc(ini(m.name))}</span>
-        <div style="flex:1;display:flex;flex-direction:column;gap:2px;min-width:0">
-          <span class="name">${esc(m.name)}${m.id === S.me.id ? ' (tu)' : ''}</span>
-          <span class="sub">${m.username ? '@' + esc(m.username) : ''}${m.started ? '' : ' · trebuie să apese Start în @' + BOT}</span>
+        <div class="col" style="flex:1">
+          <span class="name">${esc(m.name)}${m.id === S.me.id ? T().you : ''}</span>
+          <span class="sub">${m.username ? '@' + esc(m.username) : ''}${m.started ? '' : ' · ' + T().needStart}</span>
         </div>
         ${isAdmin() && m.id !== S.me.id
-          ? `<button class="badge ${m.role === 'admin' ? 'b-accepted' : 'b-planned'}" style="border:0;height:32px" data-role="${m.id}">${m.role === 'admin' ? 'Admin' : 'Vizualizare'}</button>
-             <button class="badge b-problem" style="border:0;height:32px" data-rm="${m.id}" aria-label="Șterge">✕</button>`
-          : `<span class="badge ${m.role === 'admin' ? 'b-accepted' : 'b-planned'}">${m.role === 'admin' ? 'Admin' : 'Vizualizare'}</span>`}
+          ? `<select class="badge ${roleCls(m.role)}" style="height:34px" data-role="${m.id}" aria-label="Role">${['maid', 'viewer', 'admin'].map((r) => `<option value="${r}" ${m.role === r ? 'selected' : ''}>${roleName(r)}</option>`).join('')}</select>
+             <button class="badge b-problem" style="height:32px" data-rm="${m.id}" aria-label="${T().del}">✕</button>`
+          : `<span class="badge ${roleCls(m.role)}">${roleName(m.role)}</span>`}
       </div>`).join('')}</div>
     <div class="box" style="padding:14px 16px;display:flex;flex-direction:column;gap:8px">
-      <span style="font-weight:600">Cum intră cineva nou</span>
-      <span style="color:var(--soft);font-size:14px">1. Îl inviți aici după username-ul de Telegram.<br>2. Îi trimiți linkul <b>t.me/${BOT}</b> și apasă <b>Start</b>.<br>3. De atunci primește listele de curățenie și poate deschide aplicația.</span>
-      <button class="btn sm soft" data-act="copylink" style="align-self:flex-start">Copiază linkul botului</button>
-      <span style="color:var(--soft);font-size:14px"><b>Admin</b> editează tot. <b>Vizualizare</b> doar vede și copiază.</span>
+      <span style="font-weight:600">${T().howTitle}</span>
+      <span style="color:var(--soft);font-size:14px">${T().how}</span>
+      <button class="btn sm soft" data-act="copylink" style="align-self:flex-start">${T().copyLink}</button>
+      <span style="color:var(--soft);font-size:14px">${T().roles}</span>
     </div>
+  </div>`;
+}
+function renderProfile() {
+  return backBar(T().profile) + `
+  <div class="page">
+    <div class="box" style="padding:16px;display:flex;align-items:center;gap:12px">
+      <span class="av" style="background:${color(S.me.id)};width:52px;height:52px;border-radius:26px;font-size:18px">${esc(ini(S.me.name))}</span>
+      <div class="col"><span class="name">${esc(S.me.name)}</span><span class="sub">${roleName(S.me.role)}</span></div>
+    </div>
+    <div class="box" style="padding:14px 16px;display:flex;flex-direction:column;gap:10px">
+      <span style="font-weight:600">${T().language}</span>
+      <div class="langs">${['ro', 'ru', 'en'].map((l) => `<button class="btn ${l === LANG ? '' : 'ghost'}" data-lang="${l}">${{ ro: 'Română', ru: 'Русский', en: 'English' }[l]}</button>`).join('')}</div>
+    </div>
+    <button class="btn full soft" data-act="homescreen">${T().homeScreen}</button>
   </div>`;
 }
 
 function renderView(v) {
-  if (v.t === 'apt') { const a = aptById(v.id); return a ? renderAptDetail(a) : backBar('Nu există'); }
-  if (v.t === 'aptform') return renderAptForm(v.id ? aptById(v.id) : null);
+  if (v.t === 'group') { const g = grpById(v.id); return g ? renderGroup(g) : backBar('—'); }
+  if (v.t === 'apt') { const a = aptById(v.id); return a ? renderAptDetail(a) : backBar('—'); }
+  if (v.t === 'aptform') return renderAptForm(v.id ? aptById(v.id) : null, v.gid);
   if (v.t === 'clform') return renderClForm(v.id ? S.cleanings.find((c) => c.id === v.id) : null);
+  if (v.t === 'profile') return renderProfile();
   return '';
 }
 
 // ---------- binding ----------
+const act = (n, fn) => { document.querySelectorAll(`[data-act="${n}"]`).forEach((b) => b.onclick = fn); };
+function bindCards() { document.querySelectorAll('[data-apt]').forEach((b) => b.onclick = () => push({ t: 'apt', id: b.dataset.apt })); }
 function bindTab() {
   document.querySelectorAll('nav [data-tab]').forEach((b) => b.onclick = () => setTab(b.dataset.tab));
   const q = $('#q');
-  if (q) q.oninput = () => { S.q = q.value; $('#aptlist').innerHTML = aptCards(); bindCards(); };
-  document.querySelectorAll('[data-tag]').forEach((b) => b.onclick = () => { S.tag = b.dataset.tag; render(); });
-  bindCards();
-  const act = (n, fn) => { const b = document.querySelector(`[data-act="${n}"]`); if (b) b.onclick = fn; };
-  act('newapt', () => push({ t: 'aptform' }));
+  if (q) q.oninput = () => { S.q = q.value; $('#homeres').innerHTML = homeResults(); bindHome(); };
+  bindHome();
+  act('profile', () => push({ t: 'profile' }));
   act('newcl', () => push({ t: 'clform' }));
   act('copylink', () => copy('https://t.me/' + BOT));
   act('sendall', () => sendLists());
   document.querySelectorAll('[data-day]').forEach((b) => {
     if (b.dataset.day === 'pick') {
-      const inp = $('#pickday');
-      inp.value = S.day;
+      const inp = $('#pickday'); inp.value = S.day;
       inp.onchange = () => { if (inp.value) { S.day = inp.value; S.dayKind = 'pick'; S.cleanings = []; loadCleanings(); } };
       b.onclick = (e) => { if (e.target !== inp && inp.showPicker) { try { inp.showPicker(); } catch (x) {} } };
     } else b.onclick = () => { S.dayKind = b.dataset.day; S.day = addDays(b.dataset.day === 'today' ? 0 : 1); S.cleanings = []; loadCleanings(); };
   });
   document.querySelectorAll('[data-cl]').forEach((b) => b.onclick = () => { if (isAdmin()) push({ t: 'clform', id: b.dataset.cl }); });
   document.querySelectorAll('[data-sendmaid]').forEach((b) => b.onclick = () => sendLists(Number(b.dataset.sendmaid), b));
-  document.querySelectorAll('[data-gotag]').forEach((b) => b.onclick = () => { S.tag = b.dataset.gotag; S.q = ''; setTab('apts'); });
-  document.querySelectorAll('[data-role]').forEach((b) => b.onclick = () => run(async () => {
-    const m = memById(Number(b.dataset.role)); const role = m.role === 'admin' ? 'viewer' : 'admin';
+  document.querySelectorAll('[data-gotag]').forEach((b) => b.onclick = () => { S.tab = 'apts'; S.stack = []; S.q = b.dataset.gotag; render(); });
+  document.querySelectorAll('[data-role]').forEach((b) => b.onchange = () => run(async () => {
+    const m = memById(Number(b.dataset.role)); const role = b.value;
     await api('member.update', { id: m.id, role }); m.role = role; render();
   }));
   document.querySelectorAll('[data-rm]').forEach((b) => b.onclick = async () => {
     const m = memById(Number(b.dataset.rm));
-    if (!(await confirmBox('Ștergi pe ' + m.name + ' din echipă?'))) return;
+    if (!(await confirmBox(T().removeQ(m.name)))) return;
     await run(async () => { await api('member.remove', { id: m.id }); S.members = S.members.filter((x) => x.id !== m.id); render(); });
   });
   const inv = $('#invite');
   if (inv) inv.onsubmit = (e) => { e.preventDefault(); run(async () => {
-    const fd = Object.fromEntries(new FormData(inv));
-    const j = await api('member.invite', fd);
-    S.members.push({ ...j.member, linked: false }); render(); toast('Invitat. Trimite-i linkul botului.');
+    const j = await api('member.invite', Object.fromEntries(new FormData(inv)));
+    S.members.push({ ...j.member, linked: false }); render(); toast(T().invited);
   }); };
 }
-function bindCards() {
-  document.querySelectorAll('[data-apt]').forEach((b) => b.onclick = () => push({ t: 'apt', id: b.dataset.apt }));
+function bindHome() {
+  document.querySelectorAll('[data-group]').forEach((b) => b.onclick = () => { S.tag = ''; push({ t: 'group', id: Number(b.dataset.group) }); });
+  bindCards();
+  act('newgroup', async () => {
+    const name = await promptBox(T().groupName, '');
+    if (!name || !name.trim()) return;
+    run(async () => { const j = await api('group.save', { name }); S.groups.push(j.group); render(); });
+  });
 }
 async function sendLists(maidId, btn) {
-  const n = maidId ? 1 : groups().filter((g) => g.m).length;
-  if (!(await confirmBox(maidId ? 'Trimiți lista în Telegram?' : `Trimiți listele la ${n} menajere?`))) return;
+  const n = maidId ? 1 : groupsCl().filter((g) => g.m).length;
+  if (!(await confirmBox(maidId ? T().sendQ : T().sendAllQ(n)))) return;
   if (btn) btn.disabled = true;
   try {
     const r = await api('cl.send', { day: S.day, maid_id: maidId || null });
     const parts = [];
-    if (r.sent.length) parts.push('Trimis: ' + r.sent.join(', '));
-    if (r.failed.length) parts.push('Netrimis: ' + r.failed.map((f) => f.name + ' (' + f.reason + ')').join(', '));
-    toast(parts.join(' · ') || 'Nimic de trimis');
+    if (r.sent.length) parts.push(T().sentOk + r.sent.join(', '));
+    if (r.failed.length) parts.push(T().sentFail + r.failed.map((f) => f.name + ' (' + f.reason + ')').join(', '));
+    toast(parts.join(' · ') || T().nothingToSend);
     await loadCleanings();
   } catch (e) { toast(e.message); if (btn) btn.disabled = false; }
 }
+function resizeImage(file, max) {
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file); const img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+      res(c.toDataURL('image/jpeg', 0.82));
+    };
+    img.onerror = () => rej(new Error(T().err.bad_image)); img.src = url;
+  });
+}
 function bindView(v) {
-  const back = document.querySelector('[data-act="back"]');
-  if (back) back.onclick = pop;
+  act('back', pop);
+  if (v.t === 'group') {
+    const g = grpById(v.id); if (!g) return;
+    bindCards();
+    document.querySelectorAll('[data-tag]').forEach((b) => b.onclick = () => { S.tag = b.dataset.tag; render(); });
+    act('newapt', () => push({ t: 'aptform', gid: g.id }));
+    const file = $('#gfile');
+    act('gphoto', () => file.click());
+    if (file) file.onchange = () => { const f = file.files[0]; if (!f) return; run(async () => {
+      toast(T().uploading);
+      const data = await resizeImage(f, 1280);
+      const j = await api('group.photo', { id: g.id, data });
+      Object.assign(g, j.group); render(); toast(T().saved);
+    }); };
+    act('grename', async () => {
+      const name = await promptBox(T().groupName, g.name);
+      if (!name || !name.trim() || name === g.name) return;
+      run(async () => { const j = await api('group.save', { id: g.id, name }); Object.assign(g, j.group); render(); });
+    });
+  }
   if (v.t === 'apt') {
     const a = aptById(v.id); if (!a) return;
     const rows = [];
@@ -485,12 +713,22 @@ function bindView(v) {
     if (a.wifi_name || a.wifi_pass) rows.push(a.wifi_pass || a.wifi_name);
     if (a.keys) rows.push(a.keys);
     document.querySelectorAll('[data-copy]').forEach((b) => b.onclick = () => copy(rows[Number(b.dataset.copy)]));
-    $('[data-act="map"]').onclick = () => {
-      const url = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(a.address + ', Chișinău');
+    document.querySelectorAll('[data-copysafe]').forEach((b) => b.onclick = () => copy(a.safe_code));
+    act('map', () => {
+      const url = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent((a.address || a.name) + ', Chișinău');
       if (tg && tg.openLink) tg.openLink(url); else window.open(url, '_blank');
-    };
-    $('[data-act="share"]').onclick = () => run(async () => { await api('apt.share', { id: a.id }); toast('Trimis în chatul cu botul. Dă-l Forward.'); });
-    const ed = $('[data-act="editapt"]'); if (ed) ed.onclick = () => push({ t: 'aptform', id: a.id });
+    });
+    act('share', () => run(async () => { await api('apt.share', { id: a.id }); toast(T().shared); }));
+    act('msend', () => run(async () => { await api('apt.media.send', { id: a.id }); toast(T().mediaSent); }));
+    act('madd', () => run(async () => {
+      await api('apt.media.start', { id: a.id }); toast(T().mediaStarted);
+      setTimeout(() => { if (tg && tg.openTelegramLink) tg.openTelegramLink('https://t.me/' + BOT); }, 900);
+    }));
+    act('mclear', async () => {
+      if (!(await confirmBox(T().mediaClearQ))) return;
+      run(async () => { await api('apt.media.clear', { id: a.id }); a.media_count = 0; render(); });
+    });
+    act('editapt', () => push({ t: 'aptform', id: a.id }));
   }
   if (v.t === 'aptform') {
     const f = $('#aptform');
@@ -505,47 +743,56 @@ function bindView(v) {
       const j = await api('apt.save', fd);
       const i = S.apts.findIndex((x) => x.id === j.apartment.id);
       if (i >= 0) S.apts[i] = j.apartment; else S.apts.push(j.apartment);
-      S.apts.sort((a, b) => (a.name || a.address).localeCompare(b.name || b.address));
-      toast('Salvat'); S.stack.pop(); if (!v.id) S.stack.push({ t: 'apt', id: j.apartment.id }); render();
+      toast(T().saved); S.stack.pop(); if (!v.id) S.stack.push({ t: 'apt', id: j.apartment.id }); render();
     }); };
-    const del = $('[data-act="delapt"]');
-    if (del) del.onclick = async () => {
-      if (!(await confirmBox('Ștergi apartamentul? Se șterg și curățeniile lui.'))) return;
-      await run(async () => { await api('apt.delete', { id: v.id }); S.apts = S.apts.filter((x) => x.id !== v.id); S.stack = []; render(); toast('Șters'); });
-    };
+    act('delapt', async () => {
+      if (!(await confirmBox(T().delApt))) return;
+      run(async () => { await api('apt.delete', { id: v.id }); S.apts = S.apts.filter((x) => x.id !== v.id); S.stack = S.stack.filter((s) => s.id !== v.id); render(); toast(T().deleted); });
+    });
   }
   if (v.t === 'clform') {
     const f = $('#clform');
     if (!v.id) f.elements.maid_id.onchange = () => { f.elements.time.value = nextSlot(f.elements.maid_id.value); };
     f.onsubmit = (e) => { e.preventDefault(); run(async () => {
-      const fd = Object.fromEntries(new FormData(f));
-      fd.day = S.day; if (v.id) fd.id = v.id;
-      await api('cl.save', fd); S.stack.pop(); toast('Salvat'); await loadCleanings();
+      const fd = Object.fromEntries(new FormData(f)); fd.day = S.day; if (v.id) fd.id = v.id;
+      fd.notify = !!f.elements.notify.checked && !!fd.maid_id;
+      const j = await api('cl.save', fd); S.stack.pop();
+      if (j.sent) { const p = []; if (j.sent.sent.length) p.push(T().sentOk + j.sent.sent.join(', ')); if (j.sent.failed.length) p.push(T().sentFail + j.sent.failed.map((x) => x.name + ' (' + x.reason + ')').join(', ')); toast(p.join(' · ') || T().saved); }
+      else toast(T().saved);
+      await loadCleanings();
     }); };
-    const del = $('[data-act="delcl"]');
-    if (del) del.onclick = async () => {
-      if (!(await confirmBox('Ștergi curățenia?'))) return;
-      await run(async () => { await api('cl.delete', { id: v.id }); S.stack.pop(); await loadCleanings(); toast('Șters'); });
-    };
+    act('delcl', async () => {
+      if (!(await confirmBox(T().delCl))) return;
+      run(async () => { await api('cl.delete', { id: v.id }); S.stack.pop(); await loadCleanings(); toast(T().deleted); });
+    });
+  }
+  if (v.t === 'profile') {
+    document.querySelectorAll('[data-lang]').forEach((b) => b.onclick = () => setLang(b.dataset.lang));
+    act('homescreen', () => {
+      if (!tg || !tg.addToHomeScreen || !tg.isVersionAtLeast || !tg.isVersionAtLeast('8.0')) { toast(T().homeNA); return; }
+      if (tg.checkHomeScreenStatus) tg.checkHomeScreenStatus((st) => { if (st === 'added') toast(T().homeAdded); else tg.addToHomeScreen(); });
+      else tg.addToHomeScreen();
+    });
   }
 }
 
 // ---------- start ----------
 async function start() {
+  document.documentElement.lang = LANG;
   if (tg) {
     tg.ready(); tg.expand();
-    try { tg.setHeaderColor('#FFFFFF'); tg.setBackgroundColor('#F1F2F6'); } catch (e) {}
+    try { tg.setHeaderColor('#14161F'); tg.setBackgroundColor('#14161F'); if (tg.setBottomBarColor) tg.setBottomBarColor('#14161F'); } catch (e) {}
   }
   if (!tg || !tg.initData) {
-    $('#app').innerHTML = `<div class="center"><h2>ApartRentals CRM</h2><p class="sub">Aplicația se deschide din Telegram.</p><a class="btn" href="https://t.me/${BOT}">Deschide @${BOT}</a></div>`;
+    $('#app').innerHTML = `<div class="center"><h2>ApartRentals CRM</h2><p class="sub">${T().openTg}</p><a class="btn" href="https://t.me/${BOT}">@${BOT}</a></div>`;
     return;
   }
   try {
     const j = await api('load');
-    S.me = j.me; S.apts = j.apartments; S.members = j.members; S.day = addDays(1);
-    render();
+    S.me = j.me; if (j.me.role === 'maid') { S.tab = 'clean'; S.dayKind = 'today'; } S.groups = j.groups; S.apts = j.apartments; S.members = j.members; S.day = addDays(S.dayKind === 'today' ? 0 : 1);
+    render(); if (S.tab === 'clean') loadCleanings();
   } catch (e) {
-    $('#app').innerHTML = `<div class="center"><h2>Nu se poate deschide</h2><p class="sub">${esc(e.message)}</p><button class="btn" onclick="location.reload()">Încearcă din nou</button></div>`;
+    $('#app').innerHTML = `<div class="center"><h2>${T().cantOpen}</h2><p class="sub">${esc(e.message)}</p><button class="btn" onclick="location.reload()">${T().retry}</button></div>`;
   }
 }
 start();
