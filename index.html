@@ -1282,7 +1282,18 @@ function bindProfile() {
 }
 
 // ---------- start ----------
+const APP_V = '10';
+// an old button in the chat may open an old copy: jump to the newest one
+async function freshCheck() {
+  try {
+    const r = await fetch('version.txt?t=' + Date.now(), { cache: 'no-store' });
+    const v = (await r.text()).trim();
+    if (/^[\w.-]{1,20}$/.test(v) && v !== APP_V) { const u = new URL(location.href); if (u.searchParams.get('v') !== v + 'r') { u.searchParams.set('v', v + 'r'); location.replace(u.toString()); return true; } }
+  } catch (e) {}
+  return false;
+}
 async function start() {
+  if (await freshCheck()) return;
   document.documentElement.lang = LANG;
   if (tg) {
     tg.ready(); tg.expand();
