@@ -1,0 +1,201 @@
+// Smena (пересменка) and cash boxes: who took the guest's money (Airbnb, Booking, bank, Igor, Vania, a maid...),
+// expenses paid from a box, money handed from one box to another, shifts that open and close with a handover.
+import { sb, serve, q, HttpError, needAdmin, isDay, str, num, esc, addDays, todayMd, notifyAdmins, type Member } from "./core.ts";
+
+const CUR = ["MDL", "EUR", "USD"];
+const CHANNELS = ["airbnb", "booking", "direct", "other"];
+const SIGN: Record<string, string> = { MDL: "L", EUR: "€", USD: "$" };
+const fmt = (n: number, c: string) => Math.round(n).toLocaleString("ru-RU") + " " + (SIGN[c] || c);
+
+async function boxes(withInactive = false) {
+  let b = sb.from("cashboxes").select("id, name, kind, member_id, active, sort").order("sort").order("id");
+  if (!withInactive) b = b.eq("active", true);
+  const list = await q<any[]>(b);
+  const bal = await q<any[]>(sb.rpc("box_balances"));
+  for (const x of list) x.bal = Object.fromEntries(bal.filter((r) => r.box_id === x.id).map((r) => [r.currency, Number(r.bal)]));
+  return list;
+}
+// every admin and maid has a box of their own, made the first time it is needed
+async function ensureMemberBoxes() {
+  const ms = await q<any[]>(sb.from("members").select("id, name, role, active").in("role", ["admin", "maid"]));
+  const have = new Set((await q<any[]>(sb.from("cashboxes").select("member_id").not("member_id", "is", null))).map((x) => x.member_id));
+  const add = ms.filter((m) => !have.has(m.id) && m.active !== false).map((m) => ({ name: String(m.name || "?").split(" ")[0], kind: "person", member_id: m.id, sort: 10 }));
+  if (add.length) await sb.from("cashboxes").insert(add);
+}
+async function myBox(me: Member) {
+  await ensureMemberBoxes();
+  const { data } = await sb.from("cashboxes").select("id, name").eq("member_id", me.id).maybeSingle();
+  if (!data) throw new HttpError(400, "Nu ai casă");
+  return data;
+}
+async function openShift() {
+  const { data } = await sb.from("shifts").select("id, box_id, date_from, note, created_at, cashboxes(name)").eq("closed", false).maybeSingle();
+  return data;
+}
+const ROW = "id, kind, day, booking_id, apartment_id, channel, box_id, to_box, amount, currency, category, note, shift_id, created_at, bookings(guest, begin_date, end_date, rc_apartment), apartments(name, address)";
+function totals(rows: any[]) {
+  const t: any = { in: {}, out: {}, byBox: {} };
+  for (const r of rows) {
+    if (r.kind === "move") continue;
+    const k = r.kind === "in" ? "in" : "out";
+    t[k][r.currency] = (t[k][r.currency] || 0) + Number(r.amount);
+    const bb = (t.byBox[r.box_id] ||= {});
+    bb[r.currency] = (bb[r.currency] || 0) + (r.kind === "in" ? 1 : -1) * Number(r.amount);
+  }
+  return t;
+}
+// stays that arrive during the shift and have no money recorded yet
+async function toCollect(from: string) {
+  const to = addDays(todayMd(), 1);
+  const bks = await q<any[]>(sb.from("bookings").select("id, apartment_id, rc_apartment, begin_date, end_date, guest, amount, currency, source")
+    .eq("status", "active").gte("begin_date", from).lte("begin_date", to).order("begin_date"));
+  if (!bks.length) return [];
+  const paid = new Set((await q<any[]>(sb.from("money").select("booking_id").in("booking_id", bks.map((b) => b.id)))).map((x) => x.booking_id));
+  return bks.filter((b) => !paid.has(b.id));
+}
+
+function clean(p: any) {
+  const kind = ["in", "out", "move"].includes(p.kind) ? p.kind : "in";
+  const amount = Math.abs(num(p.amount));
+  if (!(amount > 0)) throw new HttpError(400, "Pune suma");
+  const v: any = {
+    kind, amount, currency: CUR.includes(p.currency) ? p.currency : "MDL",
+    day: isDay(p.day) ? p.day : todayMd(), box_id: Number(p.box_id) || null,
+    channel: kind === "in" && CHANNELS.includes(p.channel) ? p.channel : "",
+    category: kind === "out" ? str(p.category, 60) : "", note: str(p.note, 300),
+    apartment_id: p.apartment_id || null, booking_id: kind === "in" && p.booking_id ? Number(p.booking_id) : null,
+    to_box: kind === "move" ? Number(p.to_box) || null : null, updated_at: new Date().toISOString(),
+  };
+  if (!v.box_id) throw new HttpError(400, "Alege cine a luat banii");
+  if (kind === "move" && (!v.to_box || v.to_box === v.box_id)) throw new HttpError(400, "Alege cui se dau banii");
+  return v;
+}
+// a stay taken in the shift that RealtyCalendar does not know about goes into the calendar too
+async function walkIn(p: any) {
+  const b = p.new_booking;
+  if (!b || !p.apartment_id || !isDay(b.begin_date)) return null;
+  const nights = Math.max(1, Math.min(60, Math.floor(num(b.nights)) || 1));
+  const end = addDays(b.begin_date, nights);
+  const row = await q<any>(sb.from("bookings").insert({ rc_id: "smena-" + crypto.randomUUID(), apartment_id: p.apartment_id, begin_date: b.begin_date, end_date: end, guest: str(b.guest, 100), source: "smena", status: "active" }).select("id").single());
+  await sb.from("cleanings").insert({ day: end, apartment_id: p.apartment_id, booking_id: row.id, note: "Check-out" });
+  return row.id as number;
+}
+
+serve(async (action, p, { me }) => {
+  const admin = me.role === "admin", maid = me.role === "maid";
+  switch (action) {
+    case "load": {
+      if (maid) {
+        const box = await myBox(me);
+        const bal = await q<any[]>(sb.rpc("box_balances"));
+        const rows = await q<any[]>(sb.from("money").select(ROW).or(`box_id.eq.${box.id},to_box.eq.${box.id}`).order("day", { ascending: false }).order("id", { ascending: false }).limit(60));
+        return { mine: { ...box, bal: Object.fromEntries(bal.filter((r) => r.box_id === box.id).map((r) => [r.currency, Number(r.bal)])) }, rows };
+      }
+      await ensureMemberBoxes();
+      const shift = await openShift();
+      const from = shift?.date_from ?? addDays(todayMd(), -1);
+      const rows = shift ? await q<any[]>(sb.from("money").select(ROW).eq("shift_id", shift.id).order("day", { ascending: false }).order("id", { ascending: false })) : [];
+      const past = await q<any[]>(sb.from("shifts").select("id, box_id, date_from, date_to, closed, verified, note, cashboxes(name)").eq("closed", true).order("date_to", { ascending: false }).limit(12));
+      const apts = await q<any[]>(sb.from("apartments").select("id, name, address").order("name"));
+      return { boxes: await boxes(), shift, rows, totals: totals(rows), collect: await toCollect(from), past, apts };
+    }
+    case "paid": {
+      const ids = (Array.isArray(p.ids) ? p.ids : []).map(Number).filter(Boolean).slice(0, 2000);
+      if (!ids.length) return {};
+      const out: Record<string, any> = {};
+      for (const r of await q<any[]>(sb.rpc("booking_paid", { ids }))) (out[r.booking_id] ||= {})[r.currency] = Number(r.total);
+      return out;
+    }
+    case "booking": {
+      return await q(sb.from("money").select(ROW).eq("booking_id", Number(p.id)).order("id"));
+    }
+    case "box": {
+      if (maid) { const b = await myBox(me); if (b.id !== Number(p.id)) throw new HttpError(403, "Doar casa ta"); }
+      const id = Number(p.id);
+      const rows = await q<any[]>(sb.from("money").select(ROW).or(`box_id.eq.${id},to_box.eq.${id}`).order("day", { ascending: false }).order("id", { ascending: false }).limit(200));
+      return { rows };
+    }
+    case "box.save": {
+      needAdmin(me);
+      const v: any = { name: str(p.name, 40), kind: ["person", "platform", "bank"].includes(p.kind) ? p.kind : "person" };
+      if (!v.name) throw new HttpError(400, "Pune numele");
+      if (p.active === false) v.active = false;
+      if (p.id) await q(sb.from("cashboxes").update(v).eq("id", Number(p.id)));
+      else await q(sb.from("cashboxes").insert({ ...v, sort: v.kind === "person" ? 10 : 5 }));
+      return { ok: true };
+    }
+    case "add": {
+      if (!admin && !maid) throw new HttpError(403, "Doar vizualizare");
+      const v = clean(p);
+      if (maid) { // a cleaner records only money she herself took from a guest
+        const b = await myBox(me);
+        if (v.kind !== "in") throw new HttpError(403, "Doar încasări");
+        v.box_id = b.id;
+      }
+      if (!v.booking_id && v.kind === "in" && admin) v.booking_id = await walkIn(p);
+      const sh = await openShift();
+      const row = await q<any>(sb.from("money").insert({ ...v, shift_id: sh?.id ?? null, created_by: me.id }).select(ROW).single());
+      if (maid) {
+        const what = row.bookings ? `${row.apartments?.name || row.bookings.rc_apartment || ""} · ${row.bookings.guest || ""}` : row.apartments?.name || "";
+        await notifyAdmins(`💵 <b>${esc(me.name)}</b> a luat ${esc(fmt(v.amount, v.currency))}${what ? "\n" + esc(what) : ""}${v.note ? "\n" + esc(v.note) : ""}`);
+      }
+      return row;
+    }
+    case "update": {
+      needAdmin(me);
+      const v = clean(p);
+      delete v.booking_id;
+      return await q(sb.from("money").update(v).eq("id", Number(p.id)).select(ROW).single());
+    }
+    case "delete": {
+      needAdmin(me);
+      await q(sb.from("money").delete().eq("id", Number(p.id)));
+      return { ok: true };
+    }
+    case "shift.start": {
+      needAdmin(me);
+      if (await openShift()) throw new HttpError(400, "Este deja o smenă deschisă");
+      const box_id = Number(p.box_id);
+      if (!box_id) throw new HttpError(400, "Alege cine e de smenă");
+      return await q(sb.from("shifts").insert({ box_id, date_from: isDay(p.date_from) ? p.date_from : todayMd(), created_by: me.id }).select("id").single());
+    }
+    case "shift.close": {
+      needAdmin(me);
+      const sh = await openShift();
+      if (!sh) throw new HttpError(400, "Nu e smenă deschisă");
+      const today = todayMd();
+      const rows = await q<any[]>(sb.from("money").select("kind, amount, currency, box_id").eq("shift_id", sh.id));
+      const t = totals(rows);
+      const next = Number(p.next_box) || 0;
+      const lines = [`🔁 <b>Smena închisă</b> · ${esc((sh as any).cashboxes?.name || "")} · ${sh.date_from.slice(8, 10)}.${sh.date_from.slice(5, 7)}–${today.slice(8, 10)}.${today.slice(5, 7)}`];
+      const sum = (o: any) => CUR.filter((c) => o[c]).map((c) => fmt(o[c], c)).join(" + ") || "0";
+      lines.push(`Încasat: ${sum(t.in)}`, `Cheltuit: ${sum(t.out)}`);
+      if (next && next !== sh.box_id) { // the shift person's cash goes to the next one
+        const bal = (await q<any[]>(sb.rpc("box_balances"))).filter((r) => r.box_id === sh.box_id && Number(r.bal) > 0);
+        if (bal.length) {
+          await q(sb.from("money").insert(bal.map((r) => ({ kind: "move", day: today, box_id: sh.box_id, to_box: next, amount: Number(r.bal), currency: r.currency, note: "predare smenă", shift_id: sh.id, created_by: me.id }))));
+          const nb = await q<any>(sb.from("cashboxes").select("name").eq("id", next).single());
+          lines.push(`Predat lui ${esc(nb.name)}: ${bal.map((r) => fmt(Number(r.bal), r.currency)).join(" + ")}`);
+        }
+      }
+      await q(sb.from("shifts").update({ closed: true, closed_at: new Date().toISOString(), date_to: today, note: str(p.note, 500) }).eq("id", sh.id));
+      if (next) await q(sb.from("shifts").insert({ box_id: next, date_from: today, created_by: me.id }));
+      if (str(p.note)) lines.push(esc(str(p.note, 500)));
+      await notifyAdmins(lines.join("\n"));
+      return { ok: true };
+    }
+    case "shift": {
+      const id = Number(p.id);
+      const sh = await q<any>(sb.from("shifts").select("id, box_id, date_from, date_to, closed, note, cashboxes(name)").eq("id", id).single());
+      const rows = await q<any[]>(sb.from("money").select(ROW).eq("shift_id", id).order("day", { ascending: false }).order("id", { ascending: false }));
+      return { shift: sh, rows, totals: totals(rows) };
+    }
+    case "shift.reopen": {
+      needAdmin(me);
+      if (await openShift()) throw new HttpError(400, "Închide întâi smena curentă");
+      await q(sb.from("shifts").update({ closed: false, date_to: null, closed_at: null }).eq("id", Number(p.id)));
+      return { ok: true };
+    }
+    default: throw new HttpError(400, "Acțiune necunoscută");
+  }
+});

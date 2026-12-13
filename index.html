@@ -119,6 +119,16 @@ select option{background:#1F222B;color:#F3F4F7}
 .mgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:8px 12px 4px}
 .mcard{background:var(--card);border:0;border-radius:20px;padding:14px;display:flex;flex-direction:column;align-items:flex-start;gap:6px;color:var(--text);text-align:left}
 .mcard b{font-size:17px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.grid3 .btn{padding:0 6px;font-size:14px;white-space:nowrap}
+.stat{background:rgba(10,11,16,.2);border-radius:18px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.stat span{font-size:12px;opacity:.85}.stat b{font-size:17px;overflow-wrap:anywhere}
+.mxr{width:100%;text-align:left;border:0;background:transparent;color:var(--text)}
+.mxi{width:36px;height:36px;border-radius:18px;display:flex;align-items:center;justify-content:center;background:var(--card2);font-weight:800;flex:none;color:var(--soft)}
+.mxi.pos{background:rgba(46,196,128,.16);color:#4ADE9B}.mxi.neg{background:rgba(255,92,92,.14);color:#FF8A8A}
+.mxa{font-size:15px;white-space:nowrap}.mxa.pos{color:#4ADE9B}.mxa.neg{color:#FF8A8A}
+.mxbal{font-size:15px;font-weight:700;color:var(--y)}
+.chips.wrap{flex-wrap:wrap;margin:0;padding:0;overflow:visible}
 .mcard.on{box-shadow:inset 0 0 0 2px var(--g1)}
 .calwrap{position:fixed;left:0;right:0;top:0;bottom:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .calgrid{position:relative}
@@ -184,6 +194,7 @@ const I18N = {
     copyLink: 'Copiază linkul botului', roles: '<b>Admin</b> editează tot. <b>Menajeră</b> vede doar curățeniile ei și primește listele în bot. <b>Vizualizare</b> doar vede și copiază.',
     profile: 'Profil', language: 'Limba', homeScreen: 'Pune pe ecranul telefonului', homeAdded: 'Iconița e deja pe ecran.', homeNA: 'Telegram-ul tău nu suportă asta încă — actualizează aplicația.',
     openTg: 'Aplicația se deschide din Telegram.', cantOpen: 'Nu se poate deschide', retry: 'Încearcă din nou', uploading: 'Se încarcă poza…',
+    mx: { title: 'Smena', onShift: 'De smenă', since: 'din', close: 'Închide smena', start: 'Începe smena', noShift: 'Nicio smenă deschisă', gotIn: 'Încasat', spent: 'Cheltuit', income: 'Încasare', expense: 'Cheltuială', move: 'Transfer', toCollect: 'De încasat', take: 'Încasează', boxes: 'Casele', newBox: 'Persoană', ops: 'Operațiuni în smenă', noOps: 'Încă nimic.', past: 'Smene închise', edit: 'Editează', checkin: 'Check-in', walkHint: 'Dacă pui data, apare și în calendar (cu curățenie la plecare).', amount: 'Sumă', cur: 'Valută', channel: 'De unde', whoTook: 'Cine a luat banii', paidFrom: 'Din casa cui', from: 'De la', to: 'Către', category: 'Categorie', optional: 'opțional', day: 'Ziua', note: 'Notă', balance: 'sold', archive: 'Ascunde casa', myBox: 'Banii la mine', tookMoney: 'Am luat bani', nextWho: 'Cine preia smena', nextHint: 'Banii din casa celui de smenă trec automat la cel care preia. Dacă nu alegi pe nimeni, smena doar se închide.', who: 'Cine e de smenă', inHand: (n) => 'La ' + n, reopen: 'Redeschide smena', boxName: 'Numele (ex. Vania)', ch: { airbnb: 'Airbnb', booking: 'Booking', direct: 'Direct', other: 'Altul' }, cat: { clean: 'Curățenie', repair: 'Reparație', supplies: 'Consumabile', salary: 'Salariu', utilities: 'Comunale', other: 'Altele' }, kinds: { person: 'persoană', platform: 'platformă', bank: 'bancă' }, paidT: 'Încasat', rcPrice: 'Preț în RealtyCalendar' },
     navApts: 'Obiecte', cx: { payHow: 'Cum plătim', working: 'lucrează', off: 'liber', maidsDay: 'Menajere', today2: 'azi', money: 'lei', payTypes: { shift: 'Tură · salariu', apt: 'Pe apartament', hour: 'Pe oră', fixed: 'Sumă fixă/lună' }, workToggle: 'Lucrează în ziua asta', salary: 'Salariu pe lună, lei', full: 'Salariu întreg pentru … ture', limit: 'Normă apartamente pe tură', over: 'Peste normă, lei/ap.', aptRate: 'Lei pe apartament', gen: 'Generală, lei', hour: 'Lei pe oră', fixed: 'Sumă fixă pe lună', cycle: 'Prima zi din graficul 3/3 (gol = doar când o adaugi)', phone: 'Telefon', archive: 'Nu mai lucrează la noi', repairs: 'Reparații', addRepair: '+ Reparație', repairNote: 'Ce trebuie reparat?', costQ: 'Cât a costat? (lei, 0 dacă nimic)', fix: 'Rezolvat', salaries: 'Salarii', earned: 'câștigat', paid: 'plătit', balance: 'de plătit', pay: '+ Plată', payQ: 'Suma plătită, lei', days: 'zile', cleans: 'curățenii', mine: 'Lista mea', noMine: 'Nu ai încă liste trimise.', done: 'Gata ✓', general: 'Generală', normal: 'Obișnuită', kind: 'Tip', checklistT: 'Checklist curățenie', every: 'la câte zile (0 = mereu)', deepN: 'Câte sarcini de curățenie profundă pe zi', addItem: '+ Punct', hoursQ: 'Câte ore ai lucrat?', report: 'Raportează o problemă', checkin: 'check-in azi' },
     menu: 'Meniu', cal: 'Calendar', calEmpty: 'Nicio rezervare în perioada asta.', connectRc: 'Conectează RealtyCalendar ca să vină rezervările aici.', rcTitle: 'RealtyCalendar', rcSteps: 'În RealtyCalendar: Настройки → CRM-интеграции → lipește linkul în „Введите URL нового Webhook” → Запустить.', rcStat: (n, d) => 'Rezervări primite: ' + n + (d ? ' · ultima: ' + d : ''), copyUrl: 'Copiază linkul', nights: 'nopți', guest: 'Oaspete', amount: 'Sumă', source: 'Sursă', openRc: 'Deschide în RealtyCalendar', allCats: 'Toate', unknownApt: 'Obiecte negăsite — apasă pe nume ca să le legi', linkTitle: 'Leagă obiectul din RealtyCalendar', linkHint: 'Alege apartamentul din CRM care e același cu acesta. Rezervările lui viitoare se vor lega singure.', linked: 'Legat',
     doneLbl: 'curățat', leftLbl: 'rămas', unsent: (n) => 'lista încă netrimisă · ' + n, whoCleans: 'Cine ce curăță', maidRole: 'Menajeră', notifyNow: 'Trimite-i acum lista în Telegram',
@@ -216,6 +227,7 @@ const I18N = {
     copyLink: 'Копировать ссылку на бота', roles: '<b>Админ</b> редактирует всё. <b>Горничная</b> видит только свои уборки и получает списки в боте. <b>Просмотр</b> — только смотрит и копирует.',
     profile: 'Профиль', language: 'Язык', homeScreen: 'Добавить на экран телефона', homeAdded: 'Иконка уже на экране.', homeNA: 'Ваш Telegram пока не поддерживает это — обновите приложение.',
     openTg: 'Приложение открывается из Telegram.', cantOpen: 'Не удаётся открыть', retry: 'Повторить', uploading: 'Загружаю фото…',
+    mx: { title: 'Смена', onShift: 'На смене', since: 'с', close: 'Закрыть смену', start: 'Начать смену', noShift: 'Открытой смены нет', gotIn: 'Получено', spent: 'Потрачено', income: 'Приход', expense: 'Расход', move: 'Передача', toCollect: 'Получить оплату', take: 'Получить', boxes: 'Кассы', newBox: 'Человек', ops: 'Операции смены', noOps: 'Пока ничего.', past: 'Закрытые смены', edit: 'Изменить', checkin: 'Заезд', walkHint: 'Если указать дату, бронь появится и в календаре (с уборкой при выезде).', amount: 'Сумма', cur: 'Валюта', channel: 'Откуда', whoTook: 'Кто взял деньги', paidFrom: 'Из чьей кассы', from: 'От кого', to: 'Кому', category: 'Категория', optional: 'необязательно', day: 'День', note: 'Заметка', balance: 'остаток', archive: 'Скрыть кассу', myBox: 'Деньги у меня', tookMoney: 'Я взяла деньги', nextWho: 'Кто принимает смену', nextHint: 'Деньги из кассы сменщика сами перейдут к тому, кто принимает. Если никого не выбрать, смена просто закроется.', who: 'Кто на смене', inHand: (n) => 'У ' + n, reopen: 'Открыть смену снова', boxName: 'Имя (напр. Ваня)', ch: { airbnb: 'Airbnb', booking: 'Booking', direct: 'Напрямую', other: 'Другое' }, cat: { clean: 'Уборка', repair: 'Ремонт', supplies: 'Расходники', salary: 'Зарплата', utilities: 'Коммуналка', other: 'Прочее' }, kinds: { person: 'человек', platform: 'площадка', bank: 'банк' }, paidT: 'Оплачено', rcPrice: 'Цена в RealtyCalendar' },
     navApts: 'Объекты', cx: { payHow: 'Как платим', working: 'работает', off: 'выходной', maidsDay: 'Горничные', today2: 'сегодня', money: 'лей', payTypes: { shift: 'Смена · оклад', apt: 'За квартиру', hour: 'Почасовая', fixed: 'Фикс в месяц' }, workToggle: 'Работает в этот день', salary: 'Оклад в месяц, лей', full: 'Полный оклад за … смен', limit: 'Норма квартир за смену', over: 'Сверх нормы, лей за кв.', aptRate: 'Лей за квартиру', gen: 'За генеральную, лей', hour: 'Лей в час', fixed: 'Фикс в месяц', cycle: 'Первый день графика 3/3 (пусто — только когда добавишь)', phone: 'Телефон', archive: 'Больше не работает у нас', repairs: 'Ремонт', addRepair: '+ Ремонт', repairNote: 'Что нужно починить?', costQ: 'Сколько стоило? (лей, 0 если ничего)', fix: 'Сделано', salaries: 'Зарплаты', earned: 'заработано', paid: 'выплачено', balance: 'к выплате', pay: '+ Выплата', payQ: 'Сумма выплаты, лей', days: 'дн.', cleans: 'уборок', mine: 'Мой список', noMine: 'Списков пока нет.', done: 'Готово ✓', general: 'Генеральная', normal: 'Обычная', kind: 'Тип', checklistT: 'Чек-лист уборки', every: 'раз в … дней (0 = всегда)', deepN: 'Сколько задач глубокой уборки в день', addItem: '+ Пункт', hoursQ: 'Сколько часов работали?', report: 'Сообщить о проблеме', checkin: 'заезд сегодня' }, menu: 'Меню', cal: 'Календарь', calEmpty: 'В этот период броней нет.', connectRc: 'Подключите RealtyCalendar, чтобы брони приходили сюда.', rcTitle: 'RealtyCalendar', rcSteps: 'В RealtyCalendar: Настройки → CRM-интеграции → вставьте ссылку в «Введите URL нового Webhook» → Запустить.', rcStat: (n, d) => 'Получено броней: ' + n + (d ? ' · последняя: ' + d : ''), copyUrl: 'Копировать ссылку', nights: 'ночей', guest: 'Гость', amount: 'Сумма', source: 'Источник', openRc: 'Открыть в RealtyCalendar', allCats: 'Все', unknownApt: 'Не найденные объекты — нажмите на название, чтобы связать', linkTitle: 'Связать объект из RealtyCalendar', linkHint: 'Выберите квартиру в CRM, которая соответствует этой. Следующие брони будут связываться сами.', linked: 'Связано',
     doneLbl: 'убрано', leftLbl: 'осталось', unsent: (n) => 'список ещё не отправлен · ' + n, whoCleans: 'Кто что убирает', maidRole: 'Горничная', notifyNow: 'Сразу отправить список в Telegram',
     err: { need_start: 'Сначала нажмите Start в чате с ботом.', no_media: 'Для этой квартиры нет сохранённых фото.', bad_image: 'Не удалось загрузить фото.', name_required: 'Заполните название.' },
@@ -247,6 +259,7 @@ const I18N = {
     copyLink: 'Copy bot link', roles: '<b>Admin</b> edits everything. <b>Cleaner</b> sees only their cleanings and gets the lists from the bot. <b>Viewer</b> only sees and copies.',
     profile: 'Profile', language: 'Language', homeScreen: 'Add to phone home screen', homeAdded: 'The icon is already on your screen.', homeNA: 'Your Telegram does not support this yet — update the app.',
     openTg: 'The app opens from Telegram.', cantOpen: 'Cannot open', retry: 'Try again', uploading: 'Uploading photo…',
+    mx: { title: 'Shift', onShift: 'On shift', since: 'since', close: 'Close shift', start: 'Start shift', noShift: 'No open shift', gotIn: 'Received', spent: 'Spent', income: 'Payment', expense: 'Expense', move: 'Transfer', toCollect: 'To collect', take: 'Collect', boxes: 'Cash boxes', newBox: 'Person', ops: 'Shift operations', noOps: 'Nothing yet.', past: 'Closed shifts', edit: 'Edit', checkin: 'Check-in', walkHint: 'With a date it also goes into the calendar (with a cleaning at check-out).', amount: 'Amount', cur: 'Currency', channel: 'Channel', whoTook: 'Who took the money', paidFrom: 'Paid from', from: 'From', to: 'To', category: 'Category', optional: 'optional', day: 'Day', note: 'Note', balance: 'balance', archive: 'Hide this box', myBox: 'Money I hold', tookMoney: 'I took money', nextWho: 'Who takes over', nextHint: 'The cash of the person on shift moves to whoever takes over. Pick nobody to just close the shift.', who: 'Who is on shift', inHand: (n) => n + ' holds', reopen: 'Reopen shift', boxName: 'Name (e.g. Vania)', ch: { airbnb: 'Airbnb', booking: 'Booking', direct: 'Direct', other: 'Other' }, cat: { clean: 'Cleaning', repair: 'Repair', supplies: 'Supplies', salary: 'Salary', utilities: 'Utilities', other: 'Other' }, kinds: { person: 'person', platform: 'platform', bank: 'bank' }, paidT: 'Paid', rcPrice: 'RealtyCalendar price' },
     navApts: 'Units', cx: { payHow: 'How we pay', working: 'working', off: 'off', maidsDay: 'Cleaners', today2: 'today', money: 'lei', payTypes: { shift: 'Shift · salary', apt: 'Per apartment', hour: 'Hourly', fixed: 'Fixed per month' }, workToggle: 'Works on this day', salary: 'Monthly salary, lei', full: 'Full salary for … shifts', limit: 'Apartments per shift (norm)', over: 'Over the norm, lei/apt', aptRate: 'Lei per apartment', gen: 'Deep clean, lei', hour: 'Lei per hour', fixed: 'Fixed per month', cycle: 'First day of the 3/3 schedule (empty = only when added)', phone: 'Phone', archive: 'No longer works with us', repairs: 'Repairs', addRepair: '+ Repair', repairNote: 'What needs fixing?', costQ: 'How much did it cost? (lei, 0 if nothing)', fix: 'Fixed', salaries: 'Salaries', earned: 'earned', paid: 'paid', balance: 'to pay', pay: '+ Payout', payQ: 'Amount paid, lei', days: 'days', cleans: 'cleanings', mine: 'My list', noMine: 'No lists sent yet.', done: 'Done ✓', general: 'Deep clean', normal: 'Regular', kind: 'Type', checklistT: 'Cleaning checklist', every: 'every … days (0 = always)', deepN: 'Deep-clean tasks per day', addItem: '+ Item', hoursQ: 'How many hours did you work?', report: 'Report a problem', checkin: 'check-in today' }, menu: 'Menu', cal: 'Calendar', calEmpty: 'No bookings in this period.', connectRc: 'Connect RealtyCalendar so bookings arrive here.', rcTitle: 'RealtyCalendar', rcSteps: 'In RealtyCalendar: Настройки → CRM-интеграции → paste the link into “Введите URL нового Webhook” → Запустить.', rcStat: (n, d) => 'Bookings received: ' + n + (d ? ' · last: ' + d : ''), copyUrl: 'Copy link', nights: 'nights', guest: 'Guest', amount: 'Amount', source: 'Source', openRc: 'Open in RealtyCalendar', allCats: 'All', unknownApt: 'Unmatched units — tap the name to link', linkTitle: 'Link RealtyCalendar unit', linkHint: 'Pick the CRM apartment that is the same unit. Its future bookings will link automatically.', linked: 'Linked',
     doneLbl: 'done', leftLbl: 'left', unsent: (n) => 'list not sent yet · ' + n, whoCleans: 'Who cleans what', maidRole: 'Cleaner', notifyNow: 'Send the list on Telegram now',
     err: { need_start: 'Tap Start in the chat with the bot first.', no_media: 'No photos saved for this apartment.', bad_image: 'The photo could not be uploaded.', name_required: 'Fill in the name.' },
@@ -330,13 +343,14 @@ const IC = {
   search: (c) => `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="${c || '#62657A'}" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>`,
   send: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M21 3L3 10.5l7 2.5 2.5 7z"/><path d="M10 13l5-5"/></svg>',
   building: '<svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V5l8-2v18M12 7l8 2v12M2 21h20"/><path d="M7 8h2M7 12h2M7 16h2M15 12h2M15 16h2"/></svg>',
+  cash: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12.5" rx="3"/><circle cx="12" cy="12.25" r="2.6"/><path d="M6 9.5v.01M18 15v.01"/></svg>',
   back: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
 };
 
 // ---------- navigation ----------
 function push(view) { S.stack.push(view); render(); window.scrollTo(0, 0); }
 function pop() { S.stack.pop(); render(); }
-function setTab(t) { S.tab = t; S.stack = []; render(); window.scrollTo(0, 0); if (t === 'clean') loadCleanings(); if (t === 'cal') loadBookings(); }
+function setTab(t) { S.tab = t; S.stack = []; render(); window.scrollTo(0, 0); if (t === 'clean') loadCleanings(); if (t === 'cal') loadBookings(); if (t === 'smena' || (t === 'menu' && S.me.role === 'maid')) loadMoney(); }
 if (tg) tg.BackButton.onClick(() => pop());
 
 function render() {
@@ -352,9 +366,10 @@ function render() {
   if (S.tab === 'cal') html = renderCal();
   if (S.tab === 'menu') html = renderMenu();
   if (S.tab === 'team') html = renderTeam();
+  if (S.tab === 'smena') html = renderSmena();
   html += S.me.role === 'maid'
     ? '<nav style="grid-template-columns:repeat(3,minmax(0,1fr))">' + navBtn('clean', IC.clean, T().clean) + navBtn('apts', IC.home, T().navApts) + navBtn('menu', IC.menu, T().menu) + '</nav>'
-    : '<nav>' + navBtn('cal', IC.cal, T().cal) + navBtn('apts', IC.home, T().navApts) + navBtn('clean', IC.clean, T().clean) + navBtn('team', IC.team, T().team) + navBtn('menu', IC.menu, T().menu) + '</nav>';
+    : '<nav>' + navBtn('cal', IC.cal, T().cal) + navBtn('smena', IC.cash, T().mx.title) + navBtn('clean', IC.clean, T().clean) + navBtn('apts', IC.home, T().navApts) + navBtn('menu', IC.menu, T().menu) + '</nav>';
   app.innerHTML = html;
   bindTab();
 }
@@ -609,7 +624,7 @@ function addTo(d, n) { const x = new Date(d + 'T12:00:00Z'); x.setUTCDate(x.getU
 async function loadBookings() {
   if (!S.calStart) S.calStart = addDays(-1);
   S.bkLoading = true; if (S.tab === 'cal' && !S.stack.length) render();
-  try { const j = await api('bk.list', { from: S.calStart, to: addTo(S.calStart, CAL_DAYS) }); S.bookings = j.bookings; } catch (e) { toast(e.message); }
+  try { const j = await api('bk.list', { from: S.calStart, to: addTo(S.calStart, CAL_DAYS) }); S.bookings = j.bookings; loadPaid(); } catch (e) { toast(e.message); }
   S.bkLoading = false; if (S.tab === 'cal' && !S.stack.length) render();
 }
 function renderCal() {
@@ -657,13 +672,14 @@ function calRow(name, bks, start, linkable) {
     const L = Math.max(0, s0 * CW + CW / 2), R = Math.min(CAL_DAYS * CW, e0 * CW + CW / 2);
     if (R <= 0 || L >= CAL_DAYS * CW) return '';
     const w = Math.max(R - L - 3, 18);
-    const amt = b.amount ? Math.round(b.amount).toLocaleString(LOCALE()) + (b.currency && b.currency !== 'L' ? ' ' + b.currency : ' L') : '';
+    const amt = fmtM((S.paid || {})[b.id]);
     const cls = /booking|airbnb|avito|ostrovok/i.test(b.source || '') ? 'ota' : (b.source === 'manual' ? 'man' : '');
     return `<button class="calbar ${cls}" data-bk="${b.id}" style="left:${L}px;width:${w}px">${w > 110 && b.guest ? `<span class="g">${esc(b.guest)}</span>` : ''}${amt && w > 56 ? `<span class="p">${esc(amt)}</span>` : ''}</button>`;
   }).join('');
   return `<div class="calrow">${linkable ? `<button class="calname link" data-link="${esc(name)}">${esc(name)}</button>` : `<div class="calname">${esc(name)}</div>`}<div class="calcells" style="width:${CAL_DAYS * CW}px">${ti >= 0 && ti < CAL_DAYS ? `<div class="caltoday" style="left:${ti * CW}px"></div>` : ''}${bars}</div></div>`;
 }
-function renderBooking(b) {
+function renderBooking(b, v) {
+  v = v || {};
   const a = b.apartment_id ? aptById(b.apartment_id) : null;
   const n = dayDiff(b.begin_date, b.end_date);
   const f = (d) => new Date(d + 'T12:00:00').toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'long' });
@@ -673,9 +689,12 @@ function renderBooking(b) {
     <div class="box">
       ${b.guest ? `<div class="item"><div class="col" style="flex:1"><span class="lbl">${T().guest}</span><span class="val">${esc(b.guest)}</span></div></div>` : ''}
       ${b.phone ? `<div class="item"><div class="col" style="flex:1"><span class="lbl">Tel.</span><span class="val">${esc(b.phone)}</span></div><button class="btn sm soft" data-copyv="${esc(b.phone)}">${T().copy}</button></div>` : ''}
-      ${b.amount ? `<div class="item"><div class="col"><span class="lbl">${T().amount}</span><span class="val">${esc(Math.round(b.amount).toLocaleString(LOCALE()) + ' ' + (b.currency || ''))}</span></div></div>` : ''}
+      ${b.amount ? `<div class="item"><div class="col"><span class="lbl">${T().mx.rcPrice}</span><span class="val" style="color:var(--soft)">${esc(Math.round(b.amount).toLocaleString(LOCALE()) + ' ' + (b.currency || ''))}</span></div></div>` : ''}
       ${b.source ? `<div class="item"><div class="col"><span class="lbl">${T().source}</span><span class="val">${esc(b.source)}</span></div></div>` : ''}
     </div>
+    <div class="sec" style="padding:4px 4px 0">${T().mx.paidT}${v.pays && v.pays.length ? ' · ' + fmtM(v.pays.filter((r) => r.kind === 'in').reduce((o, r) => (o[r.currency] = (o[r.currency] || 0) + Number(r.amount), o), {})) : ''}</div>
+    <div class="box">${!v.pays ? '<div class="spin" style="margin:16px auto"></div>' : v.pays.length ? v.pays.map((r) => mxRow(r)).join('') : `<div class="empty" style="padding:16px">—</div>`}</div>
+    ${isAdmin() ? `<button class="btn full" data-act="paybk">＋ ${T().mx.income}</button>` : ''}
     ${a ? `<button class="btn full ghost" data-apt="${a.id}">${esc(title(a))} ›</button>` : ''}
     ${b.url ? `<button class="btn full soft" data-act="openrc">${T().openRc}</button>` : ''}
   </div>`;
@@ -786,7 +805,7 @@ function renderTeam() {
   </div>`;
 }
 function renderMenu() {
-  return `<div class="hero"><h1>${T().menu}</h1></div>` + profileBody() + `<div class="page" style="padding-top:0;padding-bottom:120px">${isAdmin() ? `<button class="btn full ghost" data-act="checklist">🧽 ${T().cx.checklistT}</button>` : ''}<button class="btn full ghost" data-act="gotags">#  ${T().tags}</button></div>`;
+  return `<div class="hero"><h1>${T().menu}</h1></div>` + (S.me.role === 'maid' ? renderMyBox() : '') + profileBody() + `<div class="page" style="padding-top:0;padding-bottom:120px">${S.me.role !== 'maid' ? `<button class="btn full ghost" data-act="goteam">👥 ${T().team}</button>` : ''}${isAdmin() ? `<button class="btn full ghost" data-act="checklist">🧽 ${T().cx.checklistT}</button>` : ''}<button class="btn full ghost" data-act="gotags">#  ${T().tags}</button></div>`;
 }
 function renderProfile() { return backBar(T().profile) + profileBody(); }
 function profileBody() {
@@ -822,8 +841,206 @@ function renderView(v) {
   if (v.t === 'checklist') return renderChecklist();
   if (v.t === 'repair') return backBar(T().cx.addRepair) + `<form class="page form" id="repform"><label class="field"><span>${T().aptReq}</span><select name="apartment_id" required><option value="">${T().choose}</option>${S.groups.map((g) => `<optgroup label="${esc(g.name)}">${aptsIn(g.id).sort((a, b) => title(a).localeCompare(title(b), LOCALE(), { numeric: true })).map((a) => `<option value="${a.id}">${esc(title(a))}</option>`).join('')}</optgroup>`).join('')}</select></label><label class="field"><span>${T().cx.repairNote}</span><textarea name="note" required></textarea></label><button class="btn full" type="submit">${T().save}</button></form>`;
   if (v.t === 'link') return backBar(T().linkTitle) + `<form class="page form" id="linkform"><div class="box" style="padding:14px 16px"><span class="name">${esc(v.name)}</span></div><span class="sub">${T().linkHint}</span><label class="field"><span>${T().aptReq}</span><select name="apartment_id" required><option value="">${T().choose}</option>${S.groups.map((g) => `<optgroup label="${esc(g.name)}">${aptsIn(g.id).sort((a, b) => title(a).localeCompare(title(b), LOCALE(), { numeric: true })).map((a) => `<option value="${a.id}">${esc(title(a))}</option>`).join('')}</optgroup>`).join('')}</select></label><button class="btn full" type="submit">${T().save}</button></form>`;
-  if (v.t === 'booking') { const b = S.bookings.find((x) => x.id === v.id); return b ? renderBooking(b) : backBar('—'); }
+  if (v.t === 'booking') { const b = S.bookings.find((x) => x.id === v.id); return b ? renderBooking(b, v) : backBar('—'); }
+  if (v.t === 'pay') return renderPay(v);
+  if (v.t === 'box') return renderBox(v);
+  if (v.t === 'close') return renderClose();
+  if (v.t === 'start') return renderStart();
+  if (v.t === 'shift') return renderShiftView(v);
   return '';
+}
+
+
+// ---------- smena & cash boxes ----------
+const CURS = ['MDL', 'EUR', 'USD'], CSIGN = { MDL: 'L', EUR: '€', USD: '$' };
+const CHS = ['airbnb', 'booking', 'direct', 'other'];
+const XCATS = ['clean', 'repair', 'supplies', 'salary', 'utilities', 'other'];
+const M = () => T().mx;
+const fmtM = (o) => CURS.filter((c) => o && Math.round(o[c] || 0)).map((c) => Math.round(o[c]).toLocaleString(LOCALE()) + ' ' + CSIGN[c]).join(' + ');
+const fmt1 = (a, c) => Math.round(a).toLocaleString(LOCALE()) + ' ' + CSIGN[c];
+const boxById = (id) => S.mx && (S.mx.boxes || []).find((b) => b.id === Number(id));
+const boxIc = (k) => k === 'platform' ? '🌐' : k === 'bank' ? '🏦' : '👤';
+const dShort = (d) => d ? new Date(d + 'T12:00:00').toLocaleDateString(LOCALE(), { day: 'numeric', month: 'short' }) : '';
+async function loadMoney() {
+  S.mxLoading = true; if (S.tab === 'smena' && !S.stack.length) render();
+  try { S.mx = await apiF('money', 'load'); } catch (e) { toast(e.message); }
+  S.mxLoading = false; if (!S.stack.length || ['pay', 'box', 'close', 'start'].includes((S.stack[S.stack.length - 1] || {}).t)) render();
+}
+async function loadPaid() {
+  const ids = S.bookings.map((b) => b.id); if (!ids.length) return;
+  try { S.paid = Object.assign(S.paid || {}, await apiF('money', 'paid', { ids })); if (S.tab === 'cal' && !S.stack.length) render(); } catch (e) {}
+}
+function mxRow(r, boxCtx) {
+  const bk = r.bookings, ap = r.apartments;
+  const what = r.kind === 'move' ? `${esc((boxById(r.box_id) || {}).name || '?')} → ${esc((boxById(r.to_box) || {}).name || '?')}`
+    : r.kind === 'out' ? esc(M().cat[r.category] || r.category || M().expense) + (ap ? ' · ' + esc(ap.name || ap.address) : '')
+    : esc((ap && (ap.name || ap.address)) || (bk && bk.rc_apartment) || M().income) + (bk && bk.guest ? ' · ' + esc(bk.guest) : '');
+  const sign = r.kind === 'in' ? '+' : r.kind === 'out' ? '−' : boxCtx ? (r.to_box === boxCtx ? '+' : '−') : '⇄';
+  const cls = sign === '+' ? 'pos' : sign === '−' ? 'neg' : '';
+  const bn = r.kind !== 'move' ? (boxById(r.box_id) || {}).name : '', chn = r.channel ? M().ch[r.channel] : '';
+  const sub = [dShort(r.day), bn, chn !== bn ? chn : '', r.note].filter(Boolean).map(esc).join(' · ');
+  return `<button class="item mxr" data-mx="${r.id}"><span class="mxi ${cls}">${r.kind === 'move' ? '⇄' : sign}</span><div class="col" style="flex:1;min-width:0"><span class="name" style="font-size:15px">${what}</span><span class="sub">${sub}</span></div><b class="mxa ${cls}">${sign === '⇄' ? '' : sign}${fmt1(r.amount, r.currency)}</b></button>`;
+}
+function boxCard(b) {
+  const bal = fmtM(b.bal);
+  return `<button class="mcard" data-box="${b.id}"><span style="font-size:13px;color:var(--muted)">${boxIc(b.kind)} ${esc(M().kinds[b.kind])}</span><b>${esc(b.name)}</b><span class="mxbal">${bal || '0'}</span></button>`;
+}
+function renderSmena() {
+  const x = S.mx;
+  if (!x) return `<div class="hero"><h1>${M().title}</h1></div><div class="spin" style="margin:40px auto"></div>`;
+  const sh = x.shift, adm = isAdmin();
+  return `<div class="hero"><h1>${M().title}</h1></div>
+  ${sh ? `<div class="glow"><div class="row between"><div class="col"><span style="font-size:13px;opacity:.85">${M().onShift}</span><span style="font-weight:800;font-size:22px">${esc((sh.cashboxes || {}).name || '')}</span><span style="opacity:.85;font-size:14px">${M().since} ${esc(dShort(sh.date_from))}</span></div>
+      ${adm ? `<button class="btn sm" style="background:#fff;color:#4B3FE0" data-act="closeshift">${M().close}</button>` : ''}</div>
+    <div class="grid2"><div class="stat"><span>${M().gotIn}</span><b>${fmtM(x.totals.in) || '0'}</b></div><div class="stat"><span>${M().spent}</span><b>${fmtM(x.totals.out) || '0'}</b></div></div></div>`
+  : `<div class="glow"><span style="font-weight:700;font-size:18px">${M().noShift}</span>${adm ? `<button class="btn" style="background:#fff;color:#4B3FE0" data-act="startshift">${M().start}</button>` : ''}</div>`}
+  ${adm ? `<div class="grid3" style="padding:12px 12px 0"><button class="btn soft" data-pay="in">＋ ${M().income}</button><button class="btn soft" data-pay="out">− ${M().expense}</button><button class="btn soft" data-pay="move">⇄ ${M().move}</button></div>` : ''}
+  ${x.collect.length ? `<div class="sec">${M().toCollect} · ${x.collect.length}</div><div class="list"><div class="box">${x.collect.map((b) => { const a = b.apartment_id && aptById(b.apartment_id);
+    return `<button class="item mxr" ${adm ? `data-collect="${b.id}"` : ''}><div class="col" style="flex:1;min-width:0"><span class="name" style="font-size:15px">${esc(a ? title(a) : b.rc_apartment)}</span><span class="sub">${esc([dShort(b.begin_date) + ' → ' + dShort(b.end_date), b.guest, b.source].filter(Boolean).join(' · '))}</span></div>${adm ? `<span class="badge b-sent">${M().take}</span>` : ''}</button>`; }).join('')}</div></div>` : ''}
+  <div class="sec">${M().boxes}</div>
+  <div class="mgrid">${x.boxes.map(boxCard).join('')}${adm ? `<button class="mcard" data-act="newbox" style="align-items:center;justify-content:center;color:var(--y)"><b style="font-size:15px">＋ ${M().newBox}</b></button>` : ''}</div>
+  ${sh ? `<div class="sec">${M().ops} · ${x.rows.length}</div><div class="list"><div class="box">${x.rows.length ? x.rows.map((r) => mxRow(r)).join('') : `<div class="empty" style="padding:18px">${M().noOps}</div>`}</div></div>` : ''}
+  ${x.past.length ? `<div class="sec">${M().past}</div><div class="list" style="padding-bottom:120px"><div class="box">${x.past.map((p) => `<button class="item mxr" data-shift="${p.id}"><span class="av" style="background:${color(p.box_id)}">${esc(ini((p.cashboxes || {}).name))}</span><div class="col" style="flex:1"><span class="name" style="font-size:15px">${esc((p.cashboxes || {}).name || '')}</span><span class="sub">${esc(dShort(p.date_from))} — ${esc(dShort(p.date_to))}</span></div>›</button>`).join('')}</div></div>` : '<div style="height:120px"></div>'}`;
+}
+function boxPicker(name, sel, filter) {
+  const bs = (S.mx ? S.mx.boxes : []).filter(filter || (() => true));
+  return `<div class="chips wrap" data-pick="${name}">${bs.map((b) => `<button type="button" class="chip ${Number(sel) === b.id ? 'on' : ''}" data-v="${b.id}">${boxIc(b.kind)} ${esc(b.name)}</button>`).join('')}</div><input type="hidden" name="${name}" value="${sel || ''}">`;
+}
+const pick = (name, vals, sel, label) => `<div class="chips wrap" data-pick="${name}">${vals.map((v) => `<button type="button" class="chip ${v === sel ? 'on' : ''}" data-v="${v}">${esc(label ? label(v) : v)}</button>`).join('')}</div><input type="hidden" name="${name}" value="${esc(sel || '')}">`;
+function aptSelect(sel, req) {
+  return `<select name="apartment_id" ${req ? 'required' : ''}><option value="">${T().choose}</option>${S.groups.map((g) => `<optgroup label="${esc(g.name)}">${aptsIn(g.id).sort((a, b) => title(a).localeCompare(title(b), LOCALE(), { numeric: true })).map((a) => `<option value="${a.id}" ${a.id === sel ? 'selected' : ''}>${esc(title(a))}</option>`).join('')}</optgroup>`).join('')}</select>`;
+}
+function renderPay(v) {
+  const r = v.id ? (v.row || {}) : {};
+  const kind = r.kind || v.kind || 'in';
+  const bk = v.bk || (r.booking_id ? { id: r.booking_id, ...(r.bookings || {}), apartment_id: r.apartment_id } : null);
+  const mine = S.me.role === 'maid';
+  const shiftBox = S.mx && S.mx.shift ? S.mx.shift.box_id : null;
+  const myBox = mine ? null : (S.mx && S.mx.boxes.find((b) => b.member_id === S.me.id) || {}).id;
+  const ttl = v.id ? M().edit : kind === 'in' ? M().income : kind === 'out' ? M().expense : M().move;
+  const a = bk && bk.apartment_id && aptById(bk.apartment_id);
+  return backBar(ttl) + `<form class="page form" id="payform" data-kind="${kind}">
+    ${kind === 'in' && bk ? `<div class="box" style="padding:14px 16px;display:flex;flex-direction:column;gap:2px"><span class="name">${esc(a ? title(a) : bk.rc_apartment || '')}</span><span class="sub">${esc([dShort(bk.begin_date) + ' → ' + dShort(bk.end_date), bk.guest].filter(Boolean).join(' · '))}</span></div><input type="hidden" name="booking_id" value="${bk.id}"><input type="hidden" name="apartment_id" value="${esc(bk.apartment_id || '')}">` : ''}
+    ${kind === 'in' && !bk && !mine ? `<label class="field"><span>${T().aptReq}</span>${aptSelect(r.apartment_id, false)}</label>
+      ${!v.id ? `<div class="grid2"><label class="field"><span>${M().checkin}</span><input type="date" name="begin_date" value="${addDays(0)}"></label><label class="field"><span>${T().nights}</span><input name="nights" inputmode="numeric" value="1"></label></div>
+      <label class="field"><span>${T().guest}</span><input name="guest"></label><span class="sub">${M().walkHint}</span>` : ''}` : ''}
+    ${kind === 'in' && !bk && mine ? `<label class="field"><span>${T().aptReq}</span>${aptSelect('', true)}</label>` : ''}
+    <div class="grid2" style="grid-template-columns:1.4fr 1fr"><label class="field"><span>${M().amount}</span><input name="amount" inputmode="decimal" required value="${r.amount ? Number(r.amount) : ''}" placeholder="0" style="font-size:22px;font-weight:700"></label>
+      <div class="field"><span>${M().cur}</span>${pick('currency', CURS, r.currency || (kind === 'in' && v.cur) || 'MDL', (c) => CSIGN[c] === 'L' ? 'lei' : CSIGN[c])}</div></div>
+    ${kind === 'in' ? `<div class="field"><span>${M().channel}</span>${pick('channel', CHS, r.channel || v.ch || 'direct', (c) => M().ch[c])}</div>` : ''}
+    ${kind === 'out' ? `<div class="field"><span>${M().category}</span>${pick('category', XCATS, r.category || 'other', (c) => M().cat[c])}</div>` : ''}
+    ${!mine ? `<div class="field"><span>${kind === 'in' ? M().whoTook : kind === 'out' ? M().paidFrom : M().from}</span>${boxPicker('box_id', r.box_id || v.box || (kind === 'in' && v.ch === 'airbnb' ? (S.mx.boxes.find((b) => b.name === 'Airbnb') || {}).id : shiftBox || myBox))}</div>` : ''}
+    ${kind === 'move' ? `<div class="field"><span>${M().to}</span>${boxPicker('to_box', r.to_box || v.to)}</div>` : ''}
+    ${kind === 'out' ? `<label class="field"><span>${T().aptReq} (${M().optional})</span>${aptSelect(r.apartment_id, false)}</label>` : ''}
+    <div class="grid2"><label class="field"><span>${M().day}</span><input type="date" name="day" value="${esc(r.day || addDays(0))}"></label><label class="field"><span>${M().note}</span><input name="note" value="${esc(r.note || '')}"></label></div>
+    <button class="btn full" type="submit">${T().save}</button>
+    ${v.id ? `<button class="btn danger full" type="button" data-act="delmx">${T().del}</button>` : ''}
+  </form>`;
+}
+function renderBox(v) {
+  const b = boxById(v.id); if (!b) return backBar('—');
+  const adm = isAdmin();
+  return backBar(b.name, adm ? `<button class="btn sm ghost" data-act="renbox">✎</button>` : '') + `<div class="page">
+    <div class="glow" style="margin:0"><span style="opacity:.85;font-size:13px">${boxIc(b.kind)} ${esc(M().kinds[b.kind])} · ${M().balance}</span><span style="font-weight:800;font-size:26px">${fmtM(b.bal) || '0'}</span></div>
+    ${adm ? `<div class="grid3"><button class="btn soft" data-pay="in" data-box="${b.id}">＋</button><button class="btn soft" data-pay="out" data-box="${b.id}">−</button><button class="btn soft" data-pay="move" data-box="${b.id}">⇄</button></div>` : ''}
+    <div class="box">${!v.rows ? '<div class="spin" style="margin:20px auto"></div>' : v.rows.length ? v.rows.map((r) => mxRow(r, b.id)).join('') : `<div class="empty" style="padding:18px">${M().noOps}</div>`}</div>
+    ${adm && b.member_id == null ? `<button class="btn ghost full" data-act="archbox">${M().archive}</button>` : ''}
+  </div>`;
+}
+function renderMyBox() {
+  const x = S.mx;
+  if (!x || !x.mine) return `<div class="spin" style="margin:20px auto"></div>`;
+  return `<div class="page" style="padding-bottom:0"><div class="glow" style="margin:0"><span style="opacity:.85;font-size:13px">${M().myBox}</span><span style="font-weight:800;font-size:24px">${fmtM(x.mine.bal) || '0'}</span>
+    <button class="btn" style="background:#fff;color:#4B3FE0" data-pay="in">＋ ${M().tookMoney}</button></div>
+    ${x.rows.length ? `<div class="box">${x.rows.slice(0, 10).map((r) => mxRow(r, x.mine.id)).join('')}</div>` : ''}</div>`;
+}
+function renderClose() {
+  const x = S.mx, sh = x.shift; if (!sh) return backBar('—');
+  const cur = boxById(sh.box_id) || {};
+  return backBar(M().close) + `<form class="page form" id="closeform">
+    <div class="box" style="padding:14px 16px;display:flex;flex-direction:column;gap:6px">
+      <span class="name">${esc(cur.name || '')} · ${esc(dShort(sh.date_from))} — ${esc(dShort(addDays(0)))}</span>
+      <span class="sub">${M().gotIn}: <b style="color:var(--text)">${fmtM(x.totals.in) || '0'}</b></span>
+      <span class="sub">${M().spent}: <b style="color:var(--text)">${fmtM(x.totals.out) || '0'}</b></span>
+      <span class="sub">${M().inHand(esc(cur.name || ''))}: <b style="color:var(--y)">${fmtM(cur.bal) || '0'}</b></span>
+    </div>
+    <div class="field"><span>${M().nextWho}</span>${boxPicker('next_box', '', (b) => b.kind === 'person' && b.id !== sh.box_id)}</div>
+    <span class="sub">${M().nextHint}</span>
+    <label class="field"><span>${M().note}</span><textarea name="note"></textarea></label>
+    <button class="btn full" type="submit">${M().close}</button>
+  </form>`;
+}
+function renderStart() {
+  return backBar(M().start) + `<form class="page form" id="startform">
+    <div class="field"><span>${M().who}</span>${boxPicker('box_id', (S.mx.boxes.find((b) => b.member_id === S.me.id) || {}).id, (b) => b.kind === 'person')}</div>
+    <label class="field"><span>${M().since}</span><input type="date" name="date_from" value="${addDays(0)}"></label>
+    <button class="btn full" type="submit">${M().start}</button></form>`;
+}
+function renderShiftView(v) {
+  const d = v.data;
+  if (!d) return backBar(M().title) + '<div class="spin" style="margin:40px auto"></div>';
+  return backBar(`${(d.shift.cashboxes || {}).name || ''} · ${dShort(d.shift.date_from)} — ${dShort(d.shift.date_to)}`) + `<div class="page">
+    <div class="glow" style="margin:0"><div class="grid2"><div class="stat"><span>${M().gotIn}</span><b>${fmtM(d.totals.in) || '0'}</b></div><div class="stat"><span>${M().spent}</span><b>${fmtM(d.totals.out) || '0'}</b></div></div></div>
+    ${d.shift.note ? `<div class="box" style="padding:14px 16px">${esc(d.shift.note)}</div>` : ''}
+    <div class="box">${d.rows.length ? d.rows.map((r) => mxRow(r)).join('') : `<div class="empty" style="padding:18px">${M().noOps}</div>`}</div>
+    ${isAdmin() && !(S.mx && S.mx.shift) ? `<button class="btn ghost full" data-act="reopen">${M().reopen}</button>` : ''}</div>`;
+}
+function bindPick() {
+  const bw0 = document.querySelector('[data-pick="box_id"]'); if (bw0) bw0.dataset.def = bw0.nextElementSibling.value;
+  document.querySelectorAll('[data-pick]').forEach((w) => w.querySelectorAll('button').forEach((b) => b.onclick = () => {
+    w.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b));
+    w.nextElementSibling.value = b.dataset.v;
+    if (w.dataset.pick === 'channel') { const ab = S.mx && (S.mx.boxes || []).find((x) => x.name.toLowerCase() === b.dataset.v); const bw = document.querySelector('[data-pick="box_id"]');
+      if (bw && !bw.dataset.touched) { const id = ab ? ab.id : Number(bw.dataset.def); bw.querySelectorAll('button').forEach((x) => x.classList.toggle('on', Number(x.dataset.v) === id)); bw.nextElementSibling.value = id || ''; } }
+    if (w.dataset.pick === 'box_id') w.dataset.touched = '1';
+  }));
+}
+function bindSmena() {
+  document.querySelectorAll('[data-pay]').forEach((b) => b.onclick = () => push({ t: 'pay', kind: b.dataset.pay, box: b.dataset.box ? Number(b.dataset.box) : null }));
+  document.querySelectorAll('[data-collect]').forEach((b) => b.onclick = () => { const bk = S.mx.collect.find((x) => x.id === Number(b.dataset.collect)); push({ t: 'pay', kind: 'in', bk, ch: /airbnb/i.test(bk.source || '') ? 'airbnb' : /booking/i.test(bk.source || '') ? 'booking' : 'direct' }); });
+  document.querySelectorAll('[data-box]:not([data-pay])').forEach((b) => b.onclick = () => openBox(Number(b.dataset.box)));
+  document.querySelectorAll('[data-mx]').forEach((b) => b.onclick = () => { if (!isAdmin()) return; const all = [...((S.mx || {}).rows || []), ...((S.stack[S.stack.length - 1] || {}).rows || []), ...(((S.stack[S.stack.length - 1] || {}).data || {}).rows || []), ...((S.stack[S.stack.length - 1] || {}).pays || [])];
+    const r = all.find((x) => x.id === Number(b.dataset.mx)); if (r) push({ t: 'pay', id: r.id, row: r }); });
+  document.querySelectorAll('[data-shift]').forEach((b) => b.onclick = () => { const v = { t: 'shift', id: Number(b.dataset.shift) }; push(v); apiF('money', 'shift', { id: v.id }).then((d) => { v.data = d; render(); }).catch((e) => toast(e.message)); });
+  act('closeshift', () => push({ t: 'close' }));
+  act('startshift', () => push({ t: 'start' }));
+  act('newbox', async () => { const n = await promptBox(M().boxName, ''); if (!n) return; run(async () => { await apiF('money', 'box.save', { name: n, kind: 'person' }); await loadMoney(); }); });
+}
+function openBox(id) { const v = { t: 'box', id }; push(v); apiF('money', 'box', { id }).then((d) => { v.rows = d.rows; render(); }).catch((e) => toast(e.message)); }
+function bindMoneyView(v) {
+  bindPick(); bindSmena();
+  if (v.t === 'pay') {
+    const f = $('#payform');
+    f.onsubmit = (e) => { e.preventDefault(); run(async () => {
+      const fd = Object.fromEntries(new FormData(f)); fd.kind = f.dataset.kind;
+      if (fd.begin_date && fd.apartment_id) fd.new_booking = { begin_date: fd.begin_date, nights: fd.nights, guest: fd.guest };
+      f.querySelector('[type=submit]').disabled = true;
+      try { if (v.id) await apiF('money', 'update', { ...fd, id: v.id }); else await apiF('money', 'add', fd); } finally { f.querySelector('[type=submit]').disabled = false; }
+      toast(T().saved); S.stack.pop(); S.paid = {}; await loadMoney(); refreshUnder();
+    }); };
+    act('delmx', async () => { if (!(await confirmBox(T().del + '?'))) return; run(async () => { await apiF('money', 'delete', { id: v.id }); S.stack.pop(); S.paid = {}; await loadMoney(); refreshUnder(); }); });
+  }
+  if (v.t === 'box') {
+    act('renbox', async () => { const b = boxById(v.id); const n = await promptBox(M().boxName, b.name); if (!n) return; run(async () => { await apiF('money', 'box.save', { id: b.id, name: n, kind: b.kind }); await loadMoney(); }); });
+    act('archbox', async () => { const b = boxById(v.id); if (!(await confirmBox(M().archive + '?'))) return; run(async () => { await apiF('money', 'box.save', { id: b.id, name: b.name, kind: b.kind, active: false }); S.stack.pop(); await loadMoney(); }); });
+  }
+  if (v.t === 'close') {
+    const f = $('#closeform');
+    f.onsubmit = (e) => { e.preventDefault(); run(async () => { const fd = Object.fromEntries(new FormData(f)); await apiF('money', 'shift.close', fd); toast(T().saved); S.stack.pop(); await loadMoney(); }); };
+  }
+  if (v.t === 'start') {
+    const f = $('#startform');
+    f.onsubmit = (e) => { e.preventDefault(); run(async () => { await apiF('money', 'shift.start', Object.fromEntries(new FormData(f))); S.stack.pop(); await loadMoney(); }); };
+  }
+  if (v.t === 'booking') act('paybk', () => { const b = S.bookings.find((x) => x.id === v.id); push({ t: 'pay', kind: 'in', bk: b, ch: /airbnb/i.test(b.source || '') ? 'airbnb' : /booking/i.test(b.source || '') ? 'booking' : 'direct' }); });
+  if (v.t === 'shift') act('reopen', () => run(async () => { await apiF('money', 'shift.reopen', { id: v.id }); S.stack.pop(); await loadMoney(); }));
+}
+// the screen under the form (box history, booking payments) shows fresh numbers after a save
+function refreshUnder() {
+  const u = S.stack[S.stack.length - 1]; if (!u) { if (S.tab === 'cal') loadPaid(); return; }
+  if (u.t === 'box') apiF('money', 'box', { id: u.id }).then((d) => { u.rows = d.rows; render(); });
+  if (u.t === 'booking') apiF('money', 'booking', { id: u.id }).then((d) => { u.pays = d; render(); });
+  if (u.t === 'shift') apiF('money', 'shift', { id: u.id }).then((d) => { u.data = d; render(); });
 }
 
 // ---------- binding ----------
@@ -838,6 +1055,8 @@ function bindTab() {
   act('newcl', () => push({ t: 'clform' }));
   act('copylink', () => copy('https://t.me/' + BOT));
   act('gotags', () => { S.tab = 'tags'; render(); });
+  act('goteam', () => { S.tab = 'team'; render(); window.scrollTo(0, 0); });
+  bindSmena();
   act('checklist', () => { S.ckl = null; push({ t: 'checklist' }); apiF('clean', 'checklist').then((j) => { S.ckl = j; render(); }).catch((e) => toast(e.message)); });
   document.querySelectorAll('[data-maid]').forEach((b) => b.onclick = () => push({ t: 'maid', id: Number(b.dataset.maid) }));
   act('addrepair', () => push({ t: 'repair' }));
@@ -854,7 +1073,7 @@ function bindTab() {
   if (S.tab === 'menu') bindProfile();
   document.querySelectorAll('[data-calnav]').forEach((b) => b.onclick = () => { const n = Number(b.dataset.calnav); S.calStart = n ? addTo(S.calStart || addDays(-1), n) : addDays(-1); S.bookings = []; loadBookings(); });
   document.querySelectorAll('[data-calgroup]').forEach((b) => b.onclick = () => { S.calGroup = Number(b.dataset.calgroup); render(); });
-  document.querySelectorAll('[data-bk]').forEach((b) => b.onclick = () => push({ t: 'booking', id: Number(b.dataset.bk) }));
+  document.querySelectorAll('[data-bk]').forEach((b) => b.onclick = () => { const v = { t: 'booking', id: Number(b.dataset.bk) }; push(v); apiF('money', 'booking', { id: v.id }).then((d) => { v.pays = d; render(); }).catch(() => {}); });
   document.querySelectorAll('[data-link]').forEach((b) => b.onclick = () => push({ t: 'link', name: b.dataset.link }));
   act('sendall', () => sendLists());
   document.querySelectorAll('[data-day]').forEach((b) => {
@@ -918,6 +1137,7 @@ function resizeImage(file, max) {
 }
 function bindView(v) {
   act('back', pop);
+  if (['pay', 'box', 'close', 'start', 'shift', 'booking'].includes(v.t)) bindMoneyView(v);
   if (v.t === 'group') {
     const g = grpById(v.id); if (!g) return;
     bindCards();
@@ -1063,6 +1283,7 @@ async function start() {
     const j = await api('load');
     S.me = j.me; if (j.me.role === 'maid') { S.tab = 'clean'; S.dayKind = 'today'; } else S.tab = 'cal'; S.groups = j.groups; S.apts = j.apartments; S.members = j.members; S.day = addDays(S.dayKind === 'today' ? 0 : 1);
     render(); if (S.tab === 'clean') loadCleanings(); if (S.tab === 'cal') loadBookings();
+    if (j.me.role !== 'maid') loadMoney();
     if (j.me.role === 'admin') api('rc.info').then((r) => { S.rc = r; }).catch(() => {});
   } catch (e) {
     $('#app').innerHTML = `<div class="center"><h2>${T().cantOpen}</h2><p class="sub">${esc(e.message)}</p><button class="btn" onclick="location.reload()">${T().retry}</button></div>`;
