@@ -141,7 +141,20 @@ serve(async (action, p, { me }) => {
       const ds = await dutyFor(p.day, await maids());
       const done = await q<any[]>(sb.from("cleanings").select("maid_id, kind, hours").eq("day", p.day).eq("status", "done"));
       const repairs = await q<any[]>(sb.from("repairs").select("*").eq("status", "todo").order("created_at", { ascending: false }));
+      // deep-clean items for that day's check-outs, as the maids will get them in their lists
+      const cl = await checklist(), last = await lastChecks(), deepN = Number(await setting("deep_per_day", 3)) || 3;
+      const dayRows = await q<any[]>(sb.from("cleanings").select("apartment_id, kind").eq("day", p.day));
+      const plan = deepPlan(dayRows.filter((r) => r.kind === "clean").map((r) => r.apartment_id), p.day, cl, last, deepN);
+      const allApts = await q<any[]>(sb.from("apartments").select("id"));
+      const stale = allApts.filter((a) => cl.some((c) => c.every > 0 && (!last[a.id + "|" + c.id] || dayNum(p.day) - dayNum(last[a.id + "|" + c.id]) >= c.every))).length;
+      let due: any[] = [], payLog: any[] = [];
+      if (me.role === "admin") {
+        const ym = p.day.slice(0, 7);
+        due = (await monthReport(ym)).map((r) => ({ id: r.id, name: r.name, balance: r.balance, earned: r.earned }));
+        payLog = await q<any[]>(sb.from("payouts").select("id, member_id, day, amount, note, members(name)").gte("day", ym + "-01").order("day", { ascending: false }));
+      }
       return {
+        plan, stale, due, payLog,
         maids: ds.map((m) => ({ id: m.id, name: m.name, username: m.username, started: m.started, on: m.on, override: m.override, pay: payOf(m), cycle_start: m.cycle_start, phone: m.phone,
           money: me.role === "admin" ? Math.round(dayMoney(m, done.filter((r) => r.maid_id === m.id))) : undefined })),
         repairs,
@@ -205,7 +218,18 @@ serve(async (action, p, { me }) => {
       await q(sb.from("cleanings").update({ status: "done", done_at: new Date().toISOString(), ...(p.hours ? { hours: num(p.hours) } : {}) }).eq("id", c.id));
       const items = Array.isArray(p.checks) ? p.checks.slice(0, 30).map((x: unknown) => str(x, 20)) : [];
       if (items.length) await sb.from("checks").upsert(items.map((item: string) => ({ apartment_id: c.apartment_id, item, day: c.day, member_id: me.id })));
-      if (me.role !== "admin") await notifyAdmins(`✔️ <b>${esc(me.name)}</b>: ${esc((c as any).apartments?.name ?? "")} — curățenie gata`, me.tg_id ?? undefined);
+      if (me.role !== "admin") await notifyAdmins((l) => `✔️ <b>${esc(me.name)}</b>: ${esc((c as any).apartments?.name ?? "")} — ${l === "ru" ? "уборка готова" : l === "en" ? "cleaning done" : "curățenie gata"}`, me.tg_id ?? undefined);
+      return { ok: true };
+    }
+    case "time": {
+      needAdmin(me);
+      if (!/^\d{2}:\d{2}$/.test(String(p.time ?? ""))) throw new HttpError(400, "Dată invalidă");
+      await q(sb.from("cleanings").update({ time: p.time }).eq("id", p.id));
+      return { ok: true };
+    }
+    case "reassign": {
+      needAdmin(me);
+      await q(sb.from("cleanings").update({ maid_id: p.maid_id ? Number(p.maid_id) : null, status: "planned" }).eq("id", p.id).neq("status", "done"));
       return { ok: true };
     }
     case "undone": {
@@ -219,7 +243,7 @@ serve(async (action, p, { me }) => {
     case "repair.add": {
       if (!p.apartment_id || !str(p.note)) throw new HttpError(400, "Alege apartamentul și scrie problema");
       const r: any = await q(sb.from("repairs").insert({ apartment_id: p.apartment_id, note: str(p.note, 1000), reported_by: me.name }).select("*, apartments(name)").single());
-      await notifyAdmins(`🛠 Reparație nouă — <b>${esc(r.apartments?.name ?? "")}</b>\n${esc(r.note)}\n<i>${esc(me.name)}</i>`, me.tg_id ?? undefined);
+      await notifyAdmins((l) => `🛠 ${l === "ru" ? "Новый ремонт" : l === "en" ? "New repair" : "Reparație nouă"} — <b>${esc(r.apartments?.name ?? "")}</b>\n${esc(r.note)}\n<i>${esc(me.name)}</i>`, me.tg_id ?? undefined);
       return { repair: r };
     }
     case "repair.done": {
