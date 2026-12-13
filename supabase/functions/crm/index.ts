@@ -500,7 +500,7 @@ const toDay = (v: any) => {
 };
 const norm = (x: string) => String(x || "").toLowerCase().replace(/\s+/g, " ").trim();
 // Loose key: look-alike Latin letters to Cyrillic, no spaces or punctuation ("Tecuci2к" == "Tecuci 2к").
-const HOMO: Record<string, string> = { a: "а", c: "с", e: "е", o: "о", p: "р", x: "х", k: "к", y: "у", m: "м", t: "т", h: "н", b: "в", i: "і", "ъ": "ь" };
+const HOMO: Record<string, string> = { a: "а", c: "с", e: "е", o: "о", p: "р", x: "х", k: "к", y: "у", m: "м", t: "т", h: "н", b: "в", i: "і", g: "г", d: "д", "ъ": "ь" };
 const loose = (x: string) => String(x || "").toLowerCase().replace(/[a-zъ]/g, (ch) => HOMO[ch] ?? ch).replace(/[^\p{L}\p{N}]/gu, "");
 const fmtD = (d: string | null) => (d ? `${d.slice(8, 10)}.${d.slice(5, 7)}` : "?");
 
@@ -555,7 +555,8 @@ async function handleRc(body: any) {
   let created = false;
   if (!aptRow && rcAptName && !/^\d+$/.test(rcAptName)) {
     const { data: g } = await sb.from("groups").select("id").eq("name", "Altele").maybeSingle();
-    const { data: na } = await sb.from("apartments").insert({ name: rcAptName.slice(0, 80), rc_id: rcAptId || null, group_id: g?.id ?? null, tags: /parking|парк/i.test(rcAptName) ? ["parcare"] : [] }).select("id, name").single();
+    const { data: last } = await sb.from("apartments").select("rc_sort").order("rc_sort", { ascending: false, nullsFirst: false }).limit(1).maybeSingle();
+    const { data: na } = await sb.from("apartments").insert({ name: rcAptName.trim().slice(0, 80), rc_id: rcAptId || null, group_id: g?.id ?? null, rc_sort: (last?.rc_sort ?? 0) + 1, tags: /parking|парк/i.test(rcAptName) ? ["parcare"] : [] }).select("id, name").single();
     if (na) { aptRow = na; created = true; }
   }
 

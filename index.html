@@ -179,7 +179,6 @@ select option{background:#1F222B;color:#F3F4F7}
 .chips.wrap{flex-wrap:wrap;margin:0;padding:0;overflow:visible}
 .mcard.on{box-shadow:inset 0 0 0 2px var(--g1)}
 .calwrap{position:fixed;left:0;right:0;top:0;bottom:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:none;touch-action:pan-x pan-y}
-.calwrap.lx{overflow-y:hidden}.calwrap.ly{overflow-x:hidden}
 html,body{overscroll-behavior:none}
 .calgrid{position:relative}
 .calhead{display:flex;position:sticky;top:0;z-index:4;background:#1B1E27;border-bottom:1px solid var(--line)}
@@ -712,15 +711,9 @@ function renderCal() {
   const mon = new Date(addTo(start, 3) + 'T12:00:00').toLocaleDateString(LOCALE(), { month: 'long' }).replace(/^./, (c) => c.toUpperCase());
   const rows = [];
   const groups = S.calGroup ? S.groups.filter((g) => g.id === S.calGroup) : S.groups;
-  const isPark = (a) => (a.tags || []).includes('parcare') || /^zparking|parking/i.test(a.name || '');
-  groups.forEach((g) => {
-    const apts = aptsIn(g.id).filter((a) => !isPark(a)).sort((a, b) => title(a).localeCompare(title(b), LOCALE(), { numeric: true }));
-    if (!apts.length) return;
-    rows.push(`<div class="calsec"><span>${esc(gName(g))}</span></div>`);
-    apts.forEach((a) => rows.push(calRow(title(a), S.bookings.filter((b) => b.apartment_id === a.id), start)));
-  });
-  const parks = groups.flatMap((g) => aptsIn(g.id)).filter(isPark);
-  if (parks.length) { rows.push(`<div class="calsec"><span>${T().mx.parking}</span></div>`); parks.forEach((a) => rows.push(calRow(title(a), S.bookings.filter((b) => b.apartment_id === a.id), start))); }
+  const rcOrd = (a, b) => (a.rc_sort ?? 9999) - (b.rc_sort ?? 9999) || title(a).localeCompare(title(b), LOCALE(), { numeric: true });
+  const list = (S.calGroup ? aptsIn(S.calGroup) : S.apts).slice().sort(rcOrd);
+  list.forEach((a) => rows.push(calRow(title(a), S.bookings.filter((b) => b.apartment_id === a.id), start)));
   const orphans = S.bookings.filter((b) => !b.apartment_id);
   if (orphans.length && !S.calGroup) {
     rows.push(`<div class="calsec"><span>${T().unknownApt}</span></div>`);
@@ -748,11 +741,15 @@ function renderCal() {
 }
 function calLock() {
   const w = $('#calwrap'); if (!w || w.dataset.lock) return; w.dataset.lock = '1';
-  let x0 = 0, y0 = 0, ax = '', t;
-  w.addEventListener('touchstart', (e) => { const p = e.touches[0]; x0 = p.clientX; y0 = p.clientY; ax = ''; clearTimeout(t); w.classList.remove('lx', 'ly'); }, { passive: true });
+  let x0 = 0, y0 = 0, ax = '', keep = 0, until = 0;
+  w.addEventListener('touchstart', (e) => { const p = e.touches[0]; x0 = p.clientX; y0 = p.clientY; ax = ''; until = 0; }, { passive: true });
   w.addEventListener('touchmove', (e) => { if (ax) return; const p = e.touches[0], dx = Math.abs(p.clientX - x0), dy = Math.abs(p.clientY - y0);
-    if (dx + dy < 8) return; ax = dx > dy ? 'x' : 'y'; w.classList.add(ax === 'x' ? 'lx' : 'ly'); }, { passive: true });
-  w.addEventListener('touchend', () => { clearTimeout(t); t = setTimeout(() => w.classList.remove('lx', 'ly'), 700); }, { passive: true });
+    if (dx + dy < 8) return; ax = dx > dy ? 'x' : 'y'; keep = ax === 'x' ? w.scrollTop : w.scrollLeft; until = Infinity; }, { passive: true });
+  w.addEventListener('touchend', () => { until = Date.now() + 900; }, { passive: true });
+  // while a swipe goes one way, the other direction stays where it was
+  w.addEventListener('scroll', () => { if (!ax || Date.now() > until) return; if (ax === 'x' && w.scrollTop !== keep) w.scrollTop = keep; if (ax === 'y' && w.scrollLeft !== keep) w.scrollLeft = keep; }, { passive: true });
+  if (S.calScroll) { w.scrollTop = S.calScroll.y; w.scrollLeft = S.calScroll.x; }
+  w.addEventListener('scroll', () => { S.calScroll = { x: w.scrollLeft, y: w.scrollTop }; }, { passive: true });
 }
 function calRow(name, bks, start, linkable) {
   const ti = dayDiff(start, addDays(0));
@@ -1505,7 +1502,7 @@ function bindProfile() {
 }
 
 // ---------- start ----------
-const APP_V = '14';
+const APP_V = '15';
 // an old button in the chat may open an old copy: jump to the newest one
 async function freshCheck() {
   try {
