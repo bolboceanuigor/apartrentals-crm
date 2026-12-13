@@ -419,6 +419,20 @@ async function handleApi(req: Request) {
       await q(sb.from("members").delete().eq("id", p.id));
       return { ok: true };
     }
+    case "bk.list": {
+      if (me.role === "maid") throw new HttpError(403, "Doar adminii pot face asta");
+      if (!isDay(p.from) || !isDay(p.to)) throw new HttpError(400, "Dată invalidă");
+      const rows = await q(sb.from("bookings").select("id, apartment_id, rc_apartment, begin_date, end_date, guest, phone, amount, currency, status, source, url")
+        .eq("status", "active").lte("begin_date", p.to).gte("end_date", p.from).order("begin_date"));
+      return { bookings: rows };
+    }
+    case "rc.info": {
+      needAdmin(me);
+      const { data: sec } = await sb.from("settings").select("value").eq("key", "rc_secret").maybeSingle();
+      const { count } = await sb.from("bookings").select("id", { count: "exact", head: true });
+      const { data: last } = await sb.from("webhook_log").select("received_at").order("id", { ascending: false }).limit(1).maybeSingle();
+      return { url: `${SB_URL}/functions/v1/crm/rc?s=${sec?.value ?? ""}`, bookings: count ?? 0, last: last?.received_at ?? null };
+    }
     case "cl.list": {
       if (!isDay(p.day)) throw new HttpError(400, "Dată invalidă");
       let cq = sb.from("cleanings").select("*").eq("day", p.day).order("time");
@@ -454,6 +468,75 @@ async function handleApi(req: Request) {
     default:
       throw new HttpError(400, "Acțiune necunoscută");
   }
+}
+
+
+// ---------- RealtyCalendar webhook ----------
+const pick = (o: any, ...keys: string[]) => {
+  for (const k of keys) {
+    const v = k.split(".").reduce((x: any, p) => (x == null ? undefined : x[p]), o);
+    if (v !== undefined && v !== null && v !== "") return v;
+  }
+  return undefined;
+};
+const toDay = (v: any) => {
+  if (!v) return null;
+  const m = /(\d{4})-(\d{2})-(\d{2})/.exec(String(v)) || /(\d{2})\.(\d{2})\.(\d{4})/.exec(String(v));
+  if (!m) return null;
+  return m[1].length === 4 ? `${m[1]}-${m[2]}-${m[3]}` : `${m[3]}-${m[2]}-${m[1]}`;
+};
+const norm = (x: string) => String(x || "").toLowerCase().replace(/\s+/g, " ").trim();
+const fmtD = (d: string | null) => (d ? `${d.slice(8, 10)}.${d.slice(5, 7)}` : "?");
+
+async function handleRc(body: any) {
+  await sb.from("webhook_log").insert({ body });
+  const action = String(pick(body, "action", "event", "type") ?? "");
+  const data = body?.data ?? body;
+  const b = pick(data, "booking") ?? data;
+  const rcId = String(pick(b, "id", "booking_id", "uid") ?? "");
+  if (!rcId) return;
+  const apt = pick(b, "apartment") ?? {};
+  const rcAptId = String(pick(b, "apartment_id", "apartment.id", "realty_id", "object_id") ?? "");
+  const rcAptName = String(pick(b, "apartment.title", "apartment.name", "apartment_title", "apartment.short_title", "apartment.address", "object_title") ?? (typeof apt === "string" ? apt : ""));
+  const client = pick(b, "client") ?? {};
+  const guest = String(pick(b, "client.fio", "client.name", "client_name", "fio", "name", "guest_name") ?? "");
+  const phone = String(pick(b, "client.phone", "phone", "client_phone") ?? "");
+  const begin = toDay(pick(b, "begin_date", "arrival", "date_from", "check_in", "start_date"));
+  const end = toDay(pick(b, "end_date", "departure", "date_to", "check_out", "end_date"));
+  const amountRaw = pick(b, "amount", "price", "total", "sum", "full_price");
+  const amount = amountRaw == null ? null : Number(String(amountRaw).replace(",", ".")) || null;
+  const currency = String(pick(b, "currency", "currency_code") ?? "");
+  const source = String(pick(b, "source", "source_name", "channel", "platform") ?? "");
+  const url = String(pick(data, "url") ?? pick(b, "url") ?? "");
+  void client;
+
+  // Match to one of our apartments: by remembered RC id, else by name.
+  let aptRow: any = null;
+  if (rcAptId) ({ data: aptRow } = await sb.from("apartments").select("id, name").eq("rc_id", rcAptId).maybeSingle());
+  if (!aptRow && rcAptName) {
+    const { data: all } = await sb.from("apartments").select("id, name, address");
+    aptRow = (all ?? []).find((a: any) => norm(a.name) === norm(rcAptName) || (a.address && norm(a.address) === norm(rcAptName))) ?? null;
+    if (aptRow && rcAptId) await sb.from("apartments").update({ rc_id: rcAptId }).eq("id", aptRow.id);
+  }
+
+  const status = /cancel/.test(action) ? "cancelled" : /delete/.test(action) ? "deleted" : "active";
+  const { data: prev } = await sb.from("bookings").select("begin_date, end_date, status").eq("rc_id", rcId).maybeSingle();
+  await sb.from("bookings").upsert({
+    rc_id: rcId, apartment_id: aptRow?.id ?? null, rc_apartment: rcAptName || rcAptId, begin_date: begin, end_date: end,
+    guest, phone, amount, currency, status, source, url, raw: body, updated_at: new Date().toISOString(),
+  }, { onConflict: "rc_id" });
+
+  const title = esc(aptRow?.name || rcAptName || rcAptId || "?");
+  const nights = begin && end ? Math.round((Date.parse(end) - Date.parse(begin)) / 86400000) : null;
+  const head = status === "cancelled" ? "❌ Rezervare anulată" : status === "deleted" ? "🗑 Rezervare ștearsă"
+    : /create/.test(action) || !prev ? "🆕 Rezervare nouă" : "✏️ Rezervare modificată";
+  const lines = [`${head} — <b>${title}</b>`, `📅 ${fmtD(begin)} → ${fmtD(end)}${nights ? ` (${nights} nopți)` : ""}`];
+  if (prev && status === "active" && (prev.begin_date !== begin || prev.end_date !== end)) lines.push(`<i>înainte: ${fmtD(prev.begin_date)} → ${fmtD(prev.end_date)}</i>`);
+  if (guest || phone) lines.push(`👤 ${esc(guest)}${phone ? ` · ${esc(phone)}` : ""}`);
+  if (amount) lines.push(`💰 ${amount.toLocaleString("ro-RO")} ${esc(currency)}`.trim());
+  if (source) lines.push(`🔗 ${esc(source)}`);
+  if (!aptRow) lines.push(`<i>(obiect negăsit în CRM: „${esc(rcAptName || rcAptId)}”)</i>`);
+  await notifyAdmins(lines.join("\n"));
 }
 
 // ---------- webhook ----------
@@ -585,6 +668,16 @@ Deno.serve(async (req) => {
       const upd = await req.json();
       try { await handleUpdate(upd); } catch (e) { console.error("update", e); }
       return new Response("ok");
+    }
+    if (path.endsWith("/rc")) {
+      const { data: sec } = await sb.from("settings").select("value").eq("key", "rc_secret").maybeSingle();
+      const got = new URL(req.url).searchParams.get("s") ?? "";
+      if (!sec || !safeEq(got, sec.value)) return new Response("forbidden", { status: 403 });
+      let body: any = null;
+      const raw = await req.text();
+      try { body = JSON.parse(raw); } catch { body = Object.fromEntries(new URLSearchParams(raw)); }
+      try { await handleRc(body); } catch (e) { console.error("rc", e); }
+      return json({ ok: true });
     }
     if (path.endsWith("/setup")) {
       if (!TOKEN) return json({ ok: false, error: "BOT_TOKEN lipsește" }, 500);

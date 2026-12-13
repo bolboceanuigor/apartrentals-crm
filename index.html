@@ -116,6 +116,21 @@ nav svg{stroke:currentColor}
 .big2 b{display:block;font-size:40px;font-weight:800;line-height:1}
 .sec{font-size:13px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--muted);padding:14px 16px 0}
 select option{background:#1F222B;color:#F3F4F7}
+.calwrap{overflow-x:auto;margin:0 0 0 0;-webkit-overflow-scrolling:touch}
+.calgrid{position:relative}
+.calhead,.calrow{display:flex;align-items:stretch}
+.calhead{position:sticky;top:0;z-index:3;background:var(--bg)}
+.calname{position:sticky;left:0;z-index:2;flex:none;width:130px;background:var(--bg);padding:0 10px 0 14px;display:flex;align-items:center;font-size:13px;font-weight:700;color:var(--text);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;border-right:1px solid var(--line)}
+.calday{flex:none;width:46px;display:flex;flex-direction:column;align-items:center;padding:6px 0;color:var(--soft);font-size:11px;border-bottom:1px solid var(--line)}
+.calday b{font-size:16px;color:var(--text)}
+.calday.we b,.calday.we span{color:#FF8A8A}
+.calday.today{background:linear-gradient(135deg,var(--g1),var(--g2));border-radius:12px}
+.calday.today b,.calday.today span{color:#fff}
+.calrow{height:44px;border-bottom:1px solid var(--line)}
+.calcells{position:relative;flex:none;background-image:linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:46px 100%}
+.caltoday{position:absolute;top:0;bottom:0;width:46px;background:rgba(124,108,255,.12)}
+.calbar{position:absolute;top:7px;height:30px;border:0;border-radius:10px;background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff;font-size:12px;font-weight:700;padding:0 8px;text-align:left;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.calsec{padding:12px 14px 6px;font-size:12px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--muted);position:sticky;left:0;width:fit-content}
 </style>
 </head>
 <body>
@@ -154,6 +169,7 @@ const I18N = {
     copyLink: 'Copiază linkul botului', roles: '<b>Admin</b> editează tot. <b>Menajeră</b> vede doar curățeniile ei și primește listele în bot. <b>Vizualizare</b> doar vede și copiază.',
     profile: 'Profil', language: 'Limba', homeScreen: 'Pune pe ecranul telefonului', homeAdded: 'Iconița e deja pe ecran.', homeNA: 'Telegram-ul tău nu suportă asta încă — actualizează aplicația.',
     openTg: 'Aplicația se deschide din Telegram.', cantOpen: 'Nu se poate deschide', retry: 'Încearcă din nou', uploading: 'Se încarcă poza…',
+    cal: 'Calendar', calEmpty: 'Nicio rezervare în perioada asta.', connectRc: 'Conectează RealtyCalendar ca să vină rezervările aici.', rcTitle: 'RealtyCalendar', rcSteps: 'În RealtyCalendar: Настройки → CRM-интеграции → lipește linkul în „Введите URL нового Webhook” → Запустить.', rcStat: (n, d) => 'Rezervări primite: ' + n + (d ? ' · ultima: ' + d : ''), copyUrl: 'Copiază linkul', nights: 'nopți', guest: 'Oaspete', amount: 'Sumă', source: 'Sursă', openRc: 'Deschide în RealtyCalendar', allCats: 'Toate', unknownApt: 'Obiecte negăsite',
     doneLbl: 'curățat', leftLbl: 'rămas', unsent: (n) => 'lista încă netrimisă · ' + n, whoCleans: 'Cine ce curăță', maidRole: 'Menajeră', notifyNow: 'Trimite-i acum lista în Telegram',
     err: { need_start: 'Apasă întâi Start în chatul cu botul.', no_media: 'Nu sunt poze salvate pentru acest apartament.', bad_image: 'Poza nu a putut fi încărcată.', name_required: 'Completează numele.' },
   },
@@ -184,6 +200,7 @@ const I18N = {
     copyLink: 'Копировать ссылку на бота', roles: '<b>Админ</b> редактирует всё. <b>Горничная</b> видит только свои уборки и получает списки в боте. <b>Просмотр</b> — только смотрит и копирует.',
     profile: 'Профиль', language: 'Язык', homeScreen: 'Добавить на экран телефона', homeAdded: 'Иконка уже на экране.', homeNA: 'Ваш Telegram пока не поддерживает это — обновите приложение.',
     openTg: 'Приложение открывается из Telegram.', cantOpen: 'Не удаётся открыть', retry: 'Повторить', uploading: 'Загружаю фото…',
+    cal: 'Календарь', calEmpty: 'В этот период броней нет.', connectRc: 'Подключите RealtyCalendar, чтобы брони приходили сюда.', rcTitle: 'RealtyCalendar', rcSteps: 'В RealtyCalendar: Настройки → CRM-интеграции → вставьте ссылку в «Введите URL нового Webhook» → Запустить.', rcStat: (n, d) => 'Получено броней: ' + n + (d ? ' · последняя: ' + d : ''), copyUrl: 'Копировать ссылку', nights: 'ночей', guest: 'Гость', amount: 'Сумма', source: 'Источник', openRc: 'Открыть в RealtyCalendar', allCats: 'Все', unknownApt: 'Не найденные объекты',
     doneLbl: 'убрано', leftLbl: 'осталось', unsent: (n) => 'список ещё не отправлен · ' + n, whoCleans: 'Кто что убирает', maidRole: 'Горничная', notifyNow: 'Сразу отправить список в Telegram',
     err: { need_start: 'Сначала нажмите Start в чате с ботом.', no_media: 'Для этой квартиры нет сохранённых фото.', bad_image: 'Не удалось загрузить фото.', name_required: 'Заполните название.' },
   },
@@ -214,6 +231,7 @@ const I18N = {
     copyLink: 'Copy bot link', roles: '<b>Admin</b> edits everything. <b>Cleaner</b> sees only their cleanings and gets the lists from the bot. <b>Viewer</b> only sees and copies.',
     profile: 'Profile', language: 'Language', homeScreen: 'Add to phone home screen', homeAdded: 'The icon is already on your screen.', homeNA: 'Your Telegram does not support this yet — update the app.',
     openTg: 'The app opens from Telegram.', cantOpen: 'Cannot open', retry: 'Try again', uploading: 'Uploading photo…',
+    cal: 'Calendar', calEmpty: 'No bookings in this period.', connectRc: 'Connect RealtyCalendar so bookings arrive here.', rcTitle: 'RealtyCalendar', rcSteps: 'In RealtyCalendar: Настройки → CRM-интеграции → paste the link into “Введите URL нового Webhook” → Запустить.', rcStat: (n, d) => 'Bookings received: ' + n + (d ? ' · last: ' + d : ''), copyUrl: 'Copy link', nights: 'nights', guest: 'Guest', amount: 'Amount', source: 'Source', openRc: 'Open in RealtyCalendar', allCats: 'All', unknownApt: 'Unmatched units',
     doneLbl: 'done', leftLbl: 'left', unsent: (n) => 'list not sent yet · ' + n, whoCleans: 'Who cleans what', maidRole: 'Cleaner', notifyNow: 'Send the list on Telegram now',
     err: { need_start: 'Tap Start in the chat with the bot first.', no_media: 'No photos saved for this apartment.', bad_image: 'The photo could not be uploaded.', name_required: 'Fill in the name.' },
   },
@@ -228,7 +246,7 @@ const T = () => I18N[LANG];
 function setLang(l) { LANG = l; try { localStorage.setItem('ar_lang', l); } catch (e) {} document.documentElement.lang = l; render(); }
 const LOCALE = () => ({ ro: 'ro-RO', ru: 'ru-RU', en: 'en-GB' }[LANG]);
 
-const S = { me: null, groups: [], apts: [], members: [], tab: 'apts', tag: '', q: '', stack: [], day: '', dayKind: 'tom', cleanings: [], clLoading: false };
+const S = { me: null, groups: [], apts: [], members: [], tab: 'apts', tag: '', q: '', stack: [], day: '', dayKind: 'tom', cleanings: [], clLoading: false, calStart: '', bookings: [], bkLoading: false, calGroup: 0, rc: null };
 const COLORS = ['#3B46C4', '#7A4FD1', '#17866A', '#C2571A', '#B23A6B', '#3D7A99', '#8A6D1F'];
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -287,6 +305,7 @@ async function copy(text) {
 const IC = {
   home: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 10l8-6 8 6v10H4z"/><path d="M10 20v-6h4v6"/></svg>',
   clean: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8z"/><path d="M18 15l.9 2.1L21 18l-2.1.9L18 21l-.9-2.1L15 18l2.1-.9z"/></svg>',
+  cal: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
   tag: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 12V4h8l9 9-8 8z"/><circle cx="7.5" cy="8" r="1.5"/></svg>',
   team: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 010 6.8M18 14.8c1.8.8 3 2.6 3.5 5.2"/></svg>',
   plus: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
@@ -299,7 +318,7 @@ const IC = {
 // ---------- navigation ----------
 function push(view) { S.stack.push(view); render(); window.scrollTo(0, 0); }
 function pop() { S.stack.pop(); render(); }
-function setTab(t) { S.tab = t; S.stack = []; render(); window.scrollTo(0, 0); if (t === 'clean') loadCleanings(); }
+function setTab(t) { S.tab = t; S.stack = []; render(); window.scrollTo(0, 0); if (t === 'clean') loadCleanings(); if (t === 'cal') loadBookings(); }
 if (tg) tg.BackButton.onClick(() => pop());
 
 function render() {
@@ -312,8 +331,9 @@ function render() {
   if (S.tab === 'apts') html = renderHome();
   if (S.tab === 'clean') html = renderClean();
   if (S.tab === 'tags') html = renderTags();
+  if (S.tab === 'cal') html = renderCal();
   if (S.tab === 'team') html = renderTeam();
-  html += '<nav>' + navBtn('apts', IC.home, T().home) + navBtn('clean', IC.clean, T().clean) + navBtn('tags', IC.tag, T().tags) + navBtn('team', IC.team, T().team) + '</nav>';
+  html += '<nav>' + navBtn('apts', IC.home, T().home) + navBtn('clean', IC.clean, T().clean) + (S.me.role === 'maid' ? navBtn('tags', IC.tag, T().tags) : navBtn('cal', IC.cal, T().cal)) + navBtn('team', IC.team, T().team) + '</nav>';
   app.innerHTML = html;
   bindTab();
 }
@@ -546,6 +566,82 @@ function renderClForm(c) {
   </form>`;
 }
 
+
+// ---------- calendar (RealtyCalendar bookings) ----------
+const CAL_DAYS = 14, CW = 46;
+function dayDiff(a, b) { return Math.round((Date.parse(b + 'T12:00:00Z') - Date.parse(a + 'T12:00:00Z')) / 86400000); }
+function addTo(d, n) { const x = new Date(d + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); }
+async function loadBookings() {
+  if (!S.calStart) S.calStart = addDays(-1);
+  S.bkLoading = true; if (S.tab === 'cal' && !S.stack.length) render();
+  try { const j = await api('bk.list', { from: S.calStart, to: addTo(S.calStart, CAL_DAYS) }); S.bookings = j.bookings; } catch (e) { toast(e.message); }
+  S.bkLoading = false; if (S.tab === 'cal' && !S.stack.length) render();
+}
+function renderCal() {
+  const start = S.calStart || addDays(-1);
+  const days = Array.from({ length: CAL_DAYS }, (_, i) => addTo(start, i));
+  const today = addDays(0);
+  const mon = new Date(start + 'T12:00:00').toLocaleDateString(LOCALE(), { month: 'long', year: 'numeric' }).replace(/^./, (c) => c.toUpperCase());
+  const rows = [];
+  const groups = S.calGroup ? S.groups.filter((g) => g.id === S.calGroup) : S.groups;
+  groups.forEach((g) => {
+    const apts = aptsIn(g.id).sort((a, b) => title(a).localeCompare(title(b), LOCALE(), { numeric: true }));
+    if (!apts.length) return;
+    rows.push(`<div class="calsec">${esc(g.name)}</div>`);
+    apts.forEach((a) => rows.push(calRow(title(a), S.bookings.filter((b) => b.apartment_id === a.id), start)));
+  });
+  const orphans = S.bookings.filter((b) => !b.apartment_id);
+  if (orphans.length && !S.calGroup) {
+    rows.push(`<div class="calsec">${T().unknownApt}</div>`);
+    [...new Set(orphans.map((b) => b.rc_apartment))].forEach((n) => rows.push(calRow(n, orphans.filter((b) => b.rc_apartment === n), start)));
+  }
+  return `
+  <div class="hero">
+    <div class="row between"><h1>${T().cal}</h1>
+      <div class="row"><button class="pill" data-calnav="-7" aria-label="‹">‹</button><button class="pill" data-calnav="0">${esc(T().today)}</button><button class="pill" data-calnav="7" aria-label="›">›</button></div></div>
+    <span class="sub" style="font-size:15px;font-weight:600;color:var(--soft)">${esc(mon)}</span>
+    <div class="chips"><button class="chip ${S.calGroup ? '' : 'on'}" data-calgroup="0">${T().allCats}</button>${S.groups.map((g) => `<button class="chip ${S.calGroup === g.id ? 'on' : ''}" data-calgroup="${g.id}">${esc(g.name)}</button>`).join('')}</div>
+  </div>
+  ${isAdmin() && S.rc && !S.rc.bookings ? `<button class="card" data-act="profile" style="margin:0 12px 10px;width:calc(100% - 24px)"><span class="name">${T().rcTitle}</span><span class="sub">${T().connectRc}</span></button>` : ''}
+  <div class="calwrap">
+    <div class="calgrid" style="width:${130 + CAL_DAYS * CW}px">
+      <div class="calhead"><div class="calname"></div>${days.map((d) => { const x = new Date(d + 'T12:00:00'); const we = [0, 6].includes(x.getDay());
+        return `<div class="calday ${d === today ? 'today' : ''} ${we ? 'we' : ''}"><b>${x.getDate()}</b><span>${x.toLocaleDateString(LOCALE(), { weekday: 'short' })}</span></div>`; }).join('')}</div>
+      ${S.bkLoading && !S.bookings.length ? '<div class="center" style="min-height:160px"><div class="spin"></div></div>' : rows.join('')}
+    </div>
+  </div>
+  ${!S.bkLoading && !S.bookings.length ? `<div class="empty" style="padding-top:16px">${T().calEmpty}</div>` : ''}
+  <div style="height:110px"></div>`;
+}
+function calRow(name, bks, start) {
+  const ti = dayDiff(start, addDays(0));
+  const bars = bks.map((b) => {
+    const s0 = dayDiff(start, b.begin_date), e0 = dayDiff(start, b.end_date);
+    const L = Math.max(0, s0 * CW + CW / 2), R = Math.min(CAL_DAYS * CW, e0 * CW + CW / 2);
+    if (R <= 0 || L >= CAL_DAYS * CW) return '';
+    const lbl = b.guest || (b.amount ? Math.round(b.amount) + ' ' + (b.currency || '') : '');
+    return `<button class="calbar" data-bk="${b.id}" style="left:${L}px;width:${Math.max(R - L - 3, 14)}px">${esc(lbl)}</button>`;
+  }).join('');
+  return `<div class="calrow"><div class="calname">${esc(name)}</div><div class="calcells" style="width:${CAL_DAYS * CW}px">${ti >= 0 && ti < CAL_DAYS ? `<div class="caltoday" style="left:${ti * CW}px"></div>` : ''}${bars}</div></div>`;
+}
+function renderBooking(b) {
+  const a = b.apartment_id ? aptById(b.apartment_id) : null;
+  const n = dayDiff(b.begin_date, b.end_date);
+  const f = (d) => new Date(d + 'T12:00:00').toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'long' });
+  return backBar(a ? title(a) : b.rc_apartment) + `
+  <div class="page">
+    <div class="glow" style="margin:0"><span style="font-weight:700;font-size:18px">${esc(f(b.begin_date))} → ${esc(f(b.end_date))}</span><span class="sub">${n} ${T().nights}</span></div>
+    <div class="box">
+      ${b.guest ? `<div class="item"><div class="col" style="flex:1"><span class="lbl">${T().guest}</span><span class="val">${esc(b.guest)}</span></div></div>` : ''}
+      ${b.phone ? `<div class="item"><div class="col" style="flex:1"><span class="lbl">Tel.</span><span class="val">${esc(b.phone)}</span></div><button class="btn sm soft" data-copyv="${esc(b.phone)}">${T().copy}</button></div>` : ''}
+      ${b.amount ? `<div class="item"><div class="col"><span class="lbl">${T().amount}</span><span class="val">${esc(Math.round(b.amount).toLocaleString(LOCALE()) + ' ' + (b.currency || ''))}</span></div></div>` : ''}
+      ${b.source ? `<div class="item"><div class="col"><span class="lbl">${T().source}</span><span class="val">${esc(b.source)}</span></div></div>` : ''}
+    </div>
+    ${a ? `<button class="btn full ghost" data-apt="${a.id}">${esc(title(a))} ›</button>` : ''}
+    ${b.url ? `<button class="btn full soft" data-act="openrc">${T().openRc}</button>` : ''}
+  </div>`;
+}
+
 // ---------- tags, team, profile ----------
 function renderTags() {
   const tags = allTags();
@@ -602,6 +698,13 @@ function renderProfile() {
       <div class="langs">${['ro', 'ru', 'en'].map((l) => `<button class="btn ${l === LANG ? '' : 'ghost'}" data-lang="${l}">${{ ro: 'Română', ru: 'Русский', en: 'English' }[l]}</button>`).join('')}</div>
     </div>
     <button class="btn full soft" data-act="homescreen">${T().homeScreen}</button>
+    ${isAdmin() ? `<div class="box" style="padding:14px 16px;display:flex;flex-direction:column;gap:10px">
+      <span style="font-weight:600">${T().rcTitle}</span>
+      <span class="sub">${T().rcSteps}</span>
+      ${S.rc ? `<code style="font-size:12px;word-break:break-all;background:var(--card2);padding:10px;border-radius:12px;color:var(--soft)">${esc(S.rc.url)}</code>
+      <span class="sub">${T().rcStat(S.rc.bookings, S.rc.last ? new Date(S.rc.last).toLocaleString(LOCALE()) : '')}</span>
+      <button class="btn full" data-act="copyrc">${T().copyUrl}</button>` : '<div class="spin"></div>'}
+    </div>` : ''}
   </div>`;
 }
 
@@ -611,6 +714,7 @@ function renderView(v) {
   if (v.t === 'aptform') return renderAptForm(v.id ? aptById(v.id) : null, v.gid);
   if (v.t === 'clform') return renderClForm(v.id ? S.cleanings.find((c) => c.id === v.id) : null);
   if (v.t === 'profile') return renderProfile();
+  if (v.t === 'booking') { const b = S.bookings.find((x) => x.id === v.id); return b ? renderBooking(b) : backBar('—'); }
   return '';
 }
 
@@ -625,6 +729,9 @@ function bindTab() {
   act('profile', () => push({ t: 'profile' }));
   act('newcl', () => push({ t: 'clform' }));
   act('copylink', () => copy('https://t.me/' + BOT));
+  document.querySelectorAll('[data-calnav]').forEach((b) => b.onclick = () => { const n = Number(b.dataset.calnav); S.calStart = n ? addTo(S.calStart || addDays(-1), n) : addDays(-1); S.bookings = []; loadBookings(); });
+  document.querySelectorAll('[data-calgroup]').forEach((b) => b.onclick = () => { S.calGroup = Number(b.dataset.calgroup); render(); });
+  document.querySelectorAll('[data-bk]').forEach((b) => b.onclick = () => push({ t: 'booking', id: Number(b.dataset.bk) }));
   act('sendall', () => sendLists());
   document.querySelectorAll('[data-day]').forEach((b) => {
     if (b.dataset.day === 'pick') {
@@ -766,7 +873,15 @@ function bindView(v) {
       run(async () => { await api('cl.delete', { id: v.id }); S.stack.pop(); await loadCleanings(); toast(T().deleted); });
     });
   }
+  if (v.t === 'booking') {
+    const b = S.bookings.find((x) => x.id === v.id);
+    bindCards();
+    document.querySelectorAll('[data-copyv]').forEach((x) => x.onclick = () => copy(x.dataset.copyv));
+    act('openrc', () => { if (tg && tg.openLink) tg.openLink(b.url); else window.open(b.url, '_blank'); });
+  }
   if (v.t === 'profile') {
+    act('copyrc', () => copy(S.rc.url));
+    if (isAdmin() && !S.rc) api('rc.info').then((j) => { S.rc = j; if (S.stack[S.stack.length - 1] === v) render(); }).catch(() => {});
     document.querySelectorAll('[data-lang]').forEach((b) => b.onclick = () => setLang(b.dataset.lang));
     act('homescreen', () => {
       if (!tg || !tg.addToHomeScreen || !tg.isVersionAtLeast || !tg.isVersionAtLeast('8.0')) { toast(T().homeNA); return; }
@@ -791,6 +906,7 @@ async function start() {
     const j = await api('load');
     S.me = j.me; if (j.me.role === 'maid') { S.tab = 'clean'; S.dayKind = 'today'; } S.groups = j.groups; S.apts = j.apartments; S.members = j.members; S.day = addDays(S.dayKind === 'today' ? 0 : 1);
     render(); if (S.tab === 'clean') loadCleanings();
+    if (j.me.role === 'admin') api('rc.info').then((r) => { S.rc = r; }).catch(() => {});
   } catch (e) {
     $('#app').innerHTML = `<div class="center"><h2>${T().cantOpen}</h2><p class="sub">${esc(e.message)}</p><button class="btn" onclick="location.reload()">${T().retry}</button></div>`;
   }
