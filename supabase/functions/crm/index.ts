@@ -551,6 +551,13 @@ async function handleRc(body: any) {
       ?? (all ?? []).find((a: any) => loose(a.name) === loose(rcAptName)) ?? null;
     if (aptRow && rcAptId) await sb.from("apartments").update({ rc_id: rcAptId }).eq("id", aptRow.id);
   }
+  // a unit added in RealtyCalendar appears in the CRM by itself (in "Altele"), with its first booking
+  let created = false;
+  if (!aptRow && rcAptName && !/^\d+$/.test(rcAptName)) {
+    const { data: g } = await sb.from("groups").select("id").eq("name", "Altele").maybeSingle();
+    const { data: na } = await sb.from("apartments").insert({ name: rcAptName.slice(0, 80), rc_id: rcAptId || null, group_id: g?.id ?? null, tags: /parking|парк/i.test(rcAptName) ? ["parcare"] : [] }).select("id, name").single();
+    if (na) { aptRow = na; created = true; }
+  }
 
   const status = /cancel/.test(action) || pick(b, "canceled_date") ? "cancelled"
     : /delete/.test(action) || b?.is_delete === true || pick(b, "deleted_date") ? "deleted" : "active";
@@ -561,6 +568,11 @@ async function handleRc(body: any) {
   }, { onConflict: "rc_id" });
   const { data: saved } = await sb.from("bookings").select("id, apartment_id, end_date, status, guest").eq("rc_id", rcId).maybeSingle();
   await syncCleaning(saved);
+  // stays copied by hand from screenshots give way to the real booking from RealtyCalendar
+  if (aptRow && begin && end && status === "active") {
+    const { data: old } = await sb.from("bookings").select("id").like("rc_id", "scr-%").eq("apartment_id", aptRow.id).lt("begin_date", end).gt("end_date", begin);
+    for (const o of old ?? []) { await sb.from("cleanings").delete().eq("booking_id", o.id).neq("status", "done"); await sb.from("bookings").update({ status: "deleted" }).eq("id", o.id); }
+  }
 
   const title = esc(aptRow?.name || rcAptName || rcAptId || "?");
   const nights = begin && end ? Math.round((Date.parse(end) - Date.parse(begin)) / 86400000) : null;
@@ -579,6 +591,7 @@ async function handleRc(body: any) {
     if (guest || phone) lines.push(`👤 ${esc(guest)}${phone ? ` · ${esc(phone)}` : ""}`);
     if (source) lines.push(`🔗 ${esc(source)}`);
     if (!aptRow) lines.push(`<i>(${w.miss}: „${esc(rcAptName || rcAptId)}”)</i>`);
+    if (created) lines.push(`<i>${l === "ru" ? "➕ новый объект добавлен в CRM" : l === "en" ? "➕ new unit added to the CRM" : "➕ obiect nou adăugat în CRM"}</i>`);
     return lines.join("\n");
   });
 }

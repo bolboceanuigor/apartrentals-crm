@@ -1,6 +1,6 @@
 // Smena (пересменка) and cash boxes: who took the guest's money (Airbnb, Booking, bank, Igor, Vania, a maid...),
 // expenses paid from a box, money handed from one box to another, shifts that open and close with a handover.
-import { sb, serve, q, HttpError, needAdmin, isDay, str, num, esc, addDays, todayMd, notifyAdmins, type Member } from "./core.ts";
+import { sb, serve, q, HttpError, needAdmin, isDay, str, num, esc, addDays, todayMd, notifyAdmins, TOKEN, type Member } from "./core.ts";
 
 const CUR = ["MDL", "EUR", "USD"];
 const CHANNELS = ["airbnb", "booking", "direct", "other"];
@@ -81,6 +81,15 @@ function clean(p: any) {
   if (kind === "move" && (!v.to_box || v.to_box === v.box_id)) throw new HttpError(400, "Alege cui se dau banii");
   return v;
 }
+// only the person on shift changes the shift's money (as in Rentwill)
+async function mustHoldShift(me: Member, rowShift?: number | null) {
+  const sh: any = await openShift();
+  if (!sh) throw new HttpError(400, "Nu e smenă deschisă");
+  const { data: bx } = await sb.from("cashboxes").select("member_id, name").eq("id", sh.box_id).maybeSingle();
+  if (!bx || bx.member_id !== me.id) throw new HttpError(403, `Acum e smena lui ${bx?.name ?? "?"} — doar el poate schimba banii`);
+  if (rowShift !== undefined && rowShift !== sh.id) throw new HttpError(403, "Smena aceea e închisă");
+  return sh;
+}
 // a stay taken in the shift that RealtyCalendar does not know about goes into the calendar too
 async function walkIn(p: any) {
   const b = p.new_booking;
@@ -108,7 +117,8 @@ serve(async (action, p, { me }) => {
       const rows = shift ? await q<any[]>(sb.from("money").select(ROW).eq("shift_id", shift.id).order("day", { ascending: false }).order("id", { ascending: false })) : [];
       const past = await q<any[]>(sb.from("shifts").select("id, box_id, date_from, date_to, closed, verified, note, cashboxes(name)").eq("closed", true).order("date_to", { ascending: false }).limit(12));
       const apts = await q<any[]>(sb.from("apartments").select("id, name, address").order("name"));
-      return { boxes: await boxes(), shift, rows, totals: totals(rows), collect: await toCollect(from), past, apts };
+      const rates = { EUR: Number((await sb.from("settings").select("value").eq("key", "rate_eur").maybeSingle()).data?.value) || 19.5, USD: Number((await sb.from("settings").select("value").eq("key", "rate_usd").maybeSingle()).data?.value) || 17.8 };
+      return { boxes: await boxes(), shift, rows, totals: totals(rows), collect: await toCollect(from), past, apts, rates };
     }
     case "busy": { // apartments with a guest staying that night (a check-out that day leaves it free)
       const d = isDay(p.day) ? p.day : todayMd();
@@ -133,6 +143,21 @@ serve(async (action, p, { me }) => {
       const rows = await q<any[]>(sb.from("money").select(ROW).or(`box_id.eq.${id},to_box.eq.${id}`).order("day", { ascending: false }).order("id", { ascending: false }).limit(200));
       return { rows };
     }
+    case "maid.add": { // a cleaner without Telegram: just a name, a phone and how we pay her
+      needAdmin(me);
+      const name = str(p.name, 80);
+      if (!name) throw new HttpError(400, "Pune numele");
+      const P = p.pay ?? {};
+      const pay: Record<string, unknown> = { type: ["shift", "apt", "hour", "fixed"].includes(P.type) ? P.type : "apt" };
+      for (const k of ["salary", "full", "limit", "over", "apt", "gen", "hour", "fixed"]) if (P[k] !== undefined && P[k] !== "") pay[k] = num(P[k]);
+      const m = await q<any>(sb.from("members").insert({ name, role: "maid", phone: str(p.phone, 40), pay, active: true }).select("id").single());
+      return { id: m.id };
+    }
+    case "rates": {
+      needAdmin(me);
+      for (const [k, key] of [["EUR", "rate_eur"], ["USD", "rate_usd"]]) if (num(p[k]) > 0) await sb.from("settings").upsert({ key, value: String(num(p[k])) });
+      return { ok: true };
+    }
     case "box.save": {
       needAdmin(me);
       const v: any = { name: str(p.name, 40), kind: ["person", "platform", "bank"].includes(p.kind) ? p.kind : "person" };
@@ -145,19 +170,23 @@ serve(async (action, p, { me }) => {
     }
     case "add": {
       needAdmin(me); // only managers record who took the money, also for a cleaner
+      const sh = await mustHoldShift(me);
       const v = clean(p);
       if (!v.booking_id && v.kind === "in") v.booking_id = await walkIn(p);
-      const sh = await openShift();
       return await q<any>(sb.from("money").insert({ ...v, shift_id: sh?.id ?? null, created_by: me.id }).select(ROW).single());
     }
     case "update": {
       needAdmin(me);
+      const { data: old } = await sb.from("money").select("shift_id").eq("id", Number(p.id)).maybeSingle();
+      await mustHoldShift(me, old?.shift_id ?? null);
       const v = clean(p);
       delete v.booking_id;
       return await q(sb.from("money").update(v).eq("id", Number(p.id)).select(ROW).single());
     }
     case "delete": {
       needAdmin(me);
+      const { data: old } = await sb.from("money").select("shift_id").eq("id", Number(p.id)).maybeSingle();
+      await mustHoldShift(me, old?.shift_id ?? null);
       await q(sb.from("money").delete().eq("id", Number(p.id)));
       return { ok: true };
     }
@@ -168,11 +197,48 @@ serve(async (action, p, { me }) => {
       if (!box_id) throw new HttpError(400, "Alege cine e de smenă");
       return await q(sb.from("shifts").insert({ box_id, date_from: isDay(p.date_from) ? p.date_from : todayMd(), created_by: me.id }).select("id").single());
     }
+    case "shift.edit": { // the person may have started earlier than the day the shift was opened in the app
+      needAdmin(me);
+      const sh = await mustHoldShift(me);
+      const v: any = {};
+      if (isDay(p.date_from)) v.date_from = p.date_from;
+      if (p.box_id) v.box_id = Number(p.box_id);
+      await q(sb.from("shifts").update(v).eq("id", sh.id));
+      // money recorded since the new start belongs to this shift
+      if (v.date_from) await sb.from("money").update({ shift_id: sh.id }).is("shift_id", null).gte("day", v.date_from);
+      return { ok: true };
+    }
+    case "occupied": { // every unit with a guest staying that night, for the picture
+      const d = isDay(p.day) ? p.day : todayMd();
+      const rows = await q<any[]>(sb.from("bookings").select("id, apartment_id, begin_date, end_date, guest, source, apartments(name, group_id, tags)")
+        .eq("status", "active").not("apartment_id", "is", null).lte("begin_date", d).gt("end_date", d).order("begin_date"));
+      const ids = rows.map((r) => r.id);
+      const paid: Record<string, any> = {}, hosts: Record<string, number> = {};
+      if (ids.length) {
+        for (const r of await q<any[]>(sb.rpc("booking_paid", { ids }))) (paid[r.booking_id] ||= {})[r.currency] = Number(r.total);
+        for (const r of await q<any[]>(sb.rpc("booking_hosts", { ids }))) if (r.host) hosts[r.booking_id] = r.host;
+      }
+      const leaving = await q<any[]>(sb.from("bookings").select("apartment_id").eq("status", "active").eq("end_date", d).not("apartment_id", "is", null));
+      return { day: d, rows, paid, hosts, leaving: leaving.map((r) => r.apartment_id) };
+    }
+    case "photo.send": { // the picture goes to the person's own chat with the bot, ready to forward
+      const m = /^data:image\/(png|jpeg);base64,(.+)$/.exec(String(p.data ?? ""));
+      if (!m || !me.tg_id) throw new HttpError(400, "bad_image");
+      const bytes = Uint8Array.from(atob(m[2]), (c) => c.charCodeAt(0));
+      if (bytes.length > 9 * 1024 * 1024) throw new HttpError(400, "bad_image");
+      const fd = new FormData();
+      fd.append("chat_id", String(me.tg_id));
+      fd.append("caption", str(p.caption, 900));
+      fd.append(m[1] === "png" ? "document" : "photo", new Blob([bytes], { type: "image/" + m[1] }), "cazate." + (m[1] === "png" ? "png" : "jpg"));
+      const r = await fetch(`https://api.telegram.org/bot${TOKEN}/${m[1] === "png" ? "sendDocument" : "sendPhoto"}`, { method: "POST", body: fd });
+      const j = await r.json().catch(() => ({}));
+      if (!j.ok) throw new HttpError(400, "need_start");
+      return { ok: true };
+    }
     case "shift.close": {
       needAdmin(me);
-      const sh = await openShift();
-      if (!sh) throw new HttpError(400, "Nu e smenă deschisă");
-      const today = todayMd();
+      const sh = await mustHoldShift(me);
+      const today = isDay(p.date_to) && p.date_to >= sh.date_from ? p.date_to : todayMd();
       const rows = await q<any[]>(sb.from("money").select("kind, amount, currency, box_id").eq("shift_id", sh.id));
       const t = totals(rows);
       const next = Number(p.next_box) || 0;
