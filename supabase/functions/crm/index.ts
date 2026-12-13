@@ -8,6 +8,11 @@ const sb = createClient(SB_URL, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
 const TOKEN = Deno.env.get("BOT_TOKEN") ?? "";
 const APP_URL = Deno.env.get("APP_URL") ?? "https://bolboceanuigor.github.io/apartrentals-crm/";
 const HOOK_URL = `${SB_URL}/functions/v1/crm/webhook`;
+// The app URL carries a version so Telegram loads fresh HTML after each update.
+async function appUrl() {
+  const { data } = await sb.from("settings").select("value").eq("key", "app_v").maybeSingle();
+  return data ? `${APP_URL}?v=${encodeURIComponent(data.value)}` : APP_URL;
+}
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -550,17 +555,20 @@ async function handleUpdate(upd: any) {
     : `Здравствуйте, ${m.name || fullName(u)}! Сюда будут приходить списки уборок.`;
   await tg("sendMessage", {
     chat_id: u.id, text: welcome,
-    reply_markup: { inline_keyboard: [[{ text: BT[L].open, web_app: { url: APP_URL } }]] },
+    reply_markup: { inline_keyboard: [[{ text: BT[L].open, web_app: { url: await appUrl() } }]] },
   });
 }
 
-async function setup() {
+async function setup(v?: string | null) {
+  if (v && /^[A-Za-z0-9._-]{1,20}$/.test(v)) await sb.from("settings").upsert({ key: "app_v", value: v });
+  const url = await appUrl();
   const secret = await hookSecret();
   return {
     webhook: await tg("setWebhook", {
       url: HOOK_URL, secret_token: secret, allowed_updates: ["message", "callback_query"], drop_pending_updates: true,
     }),
-    menu: await tg("setChatMenuButton", { menu_button: { type: "web_app", text: "CRM", web_app: { url: APP_URL } } }),
+    menu: await tg("setChatMenuButton", { menu_button: { type: "web_app", text: "CRM", web_app: { url } } }),
+    url,
     commands: await tg("setMyCommands", { commands: [{ command: "start", description: "Deschide CRM / Открыть" }] }),
     description: await tg("setMyDescription", { description: "ApartRentals CRM — apartamente, curățenii și echipă." }),
     me: await tg("getMe", {}),
@@ -580,7 +588,7 @@ Deno.serve(async (req) => {
     }
     if (path.endsWith("/setup")) {
       if (!TOKEN) return json({ ok: false, error: "BOT_TOKEN lipsește" }, 500);
-      return json(await setup());
+      return json(await setup(new URL(req.url).searchParams.get("v")));
     }
     if (path.endsWith("/health")) return json({ ok: true, token: !!TOKEN });
     if (req.method === "POST") return json(await handleApi(req));
