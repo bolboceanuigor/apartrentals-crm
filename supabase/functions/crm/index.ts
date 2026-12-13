@@ -196,11 +196,13 @@ async function resolveMember(u: TgUser): Promise<Member | null> {
   return null;
 }
 
-async function notifyAdmins(text: string, exceptTg?: number) {
-  const { data } = await sb.from("members").select("tg_id").eq("role", "admin").eq("started", true).not("tg_id", "is", null);
+// each admin gets the message in the language they use the app in
+async function notifyAdmins(text: string | ((l: "ro" | "ru" | "en") => string), exceptTg?: number) {
+  const { data } = await sb.from("members").select("tg_id, lang").eq("role", "admin").eq("started", true).not("tg_id", "is", null);
   for (const a of data ?? []) {
     if (a.tg_id === exceptTg) continue;
-    await tg("sendMessage", { chat_id: a.tg_id, text, parse_mode: "HTML" });
+    const l = (["ro", "ru", "en"].includes(a.lang) ? a.lang : "ro") as "ro" | "ru" | "en";
+    await tg("sendMessage", { chat_id: a.tg_id, text: typeof text === "function" ? text(l) : text, parse_mode: "HTML" });
   }
 }
 
@@ -562,15 +564,23 @@ async function handleRc(body: any) {
 
   const title = esc(aptRow?.name || rcAptName || rcAptId || "?");
   const nights = begin && end ? Math.round((Date.parse(end) - Date.parse(begin)) / 86400000) : null;
-  const head = status === "cancelled" ? "❌ Rezervare anulată" : status === "deleted" ? "🗑 Rezervare ștearsă"
-    : /create/.test(action) || !prev ? "🆕 Rezervare nouă" : "✏️ Rezervare modificată";
-  const lines = [`${head} — <b>${title}</b>`, `📅 ${fmtD(begin)} → ${fmtD(end)}${nights ? ` (${nights} nopți)` : ""}`];
-  if (prev && status === "active" && (prev.begin_date !== begin || prev.end_date !== end)) lines.push(`<i>înainte: ${fmtD(prev.begin_date)} → ${fmtD(prev.end_date)}</i>`);
-  if (guest || phone) lines.push(`👤 ${esc(guest)}${phone ? ` · ${esc(phone)}` : ""}`);
-  if (amount) lines.push(`💰 ${amount.toLocaleString("ro-RO")} ${esc(currency)}`.trim());
-  if (source) lines.push(`🔗 ${esc(source)}`);
-  if (!aptRow) lines.push(`<i>(obiect negăsit în CRM: „${esc(rcAptName || rcAptId)}”)</i>`);
-  await notifyAdmins(lines.join("\n"));
+  // no price here: the real amount is only known when the manager records the check-in in the shift
+  const kindK = status === "cancelled" ? "cancel" : status === "deleted" ? "del" : /create/.test(action) || !prev ? "new" : "mod";
+  const W = {
+    ro: { new: "🆕 Rezervare nouă", mod: "✏️ Rezervare modificată", cancel: "❌ Rezervare anulată", del: "🗑 Rezervare ștearsă", n: "nopți", before: "înainte", miss: "obiect negăsit în CRM" },
+    ru: { new: "🆕 Новая бронь", mod: "✏️ Бронь изменена", cancel: "❌ Бронь отменена", del: "🗑 Бронь удалена", n: "ноч.", before: "было", miss: "объект не найден в CRM" },
+    en: { new: "🆕 New booking", mod: "✏️ Booking changed", cancel: "❌ Booking cancelled", del: "🗑 Booking deleted", n: "nights", before: "before", miss: "unit not found in CRM" },
+  };
+  const moved = prev && status === "active" && (prev.begin_date !== begin || prev.end_date !== end);
+  await notifyAdmins((l) => {
+    const w = W[l];
+    const lines = [`${w[kindK]} — <b>${title}</b>`, `📅 ${fmtD(begin)} → ${fmtD(end)}${nights ? ` (${nights} ${w.n})` : ""}`];
+    if (moved) lines.push(`<i>${w.before}: ${fmtD(prev.begin_date)} → ${fmtD(prev.end_date)}</i>`);
+    if (guest || phone) lines.push(`👤 ${esc(guest)}${phone ? ` · ${esc(phone)}` : ""}`);
+    if (source) lines.push(`🔗 ${esc(source)}`);
+    if (!aptRow) lines.push(`<i>(${w.miss}: „${esc(rcAptName || rcAptId)}”)</i>`);
+    return lines.join("\n");
+  });
 }
 
 // ---------- webhook ----------
@@ -585,7 +595,7 @@ async function handleUpdate(upd: any) {
       if (Number(b) !== m.id && m.role !== "admin") return answer("Это не ваш список");
       await sb.from("cleanings").update({ status: "accepted" }).eq("day", a).eq("maid_id", Number(b)).eq("status", "sent");
       await answer("Принято ✅");
-      await notifyAdmins(`✅ <b>${esc(m.name)}</b> a confirmat lista pentru ${esc(dayRo(a))}`, cq.from.id);
+      await notifyAdmins((l) => l === "ru" ? `✅ <b>${esc(m.name)}</b> подтвердила список на ${esc(a.slice(8, 10) + "." + a.slice(5, 7))}` : l === "en" ? `✅ <b>${esc(m.name)}</b> confirmed the list for ${esc(a.slice(8, 10) + "." + a.slice(5, 7))}` : `✅ <b>${esc(m.name)}</b> a confirmat lista pentru ${esc(dayRo(a))}`, cq.from.id);
       return;
     }
     if (kind === "done" || kind === "prob") {
@@ -597,13 +607,13 @@ async function handleUpdate(upd: any) {
       if (kind === "done") {
         await sb.from("cleanings").update({ status: "done", done_at: new Date().toISOString() }).eq("id", a);
         await answer("Отмечено: готово ✔️");
-        await notifyAdmins(`✔️ <b>${esc(m.name)}</b>: ${where} — curățenie gata`, cq.from.id);
+        await notifyAdmins((l) => `✔️ <b>${esc(m.name)}</b>: ${where} — ${l === "ru" ? "уборка готова" : l === "en" ? "cleaning done" : "curățenie gata"}`, cq.from.id);
       } else {
         await sb.from("cleanings").update({ status: "problem" }).eq("id", a);
         await sb.from("settings").upsert({ key: `await:${cq.from.id}`, value: a });
         await answer("Опишите проблему");
         await tg("sendMessage", { chat_id: cq.from.id, text: "Опишите проблему одним сообщением — я передам менеджеру." });
-        await notifyAdmins(`⚠️ <b>${esc(m.name)}</b>: problemă la ${where}`, cq.from.id);
+        await notifyAdmins((l) => `⚠️ <b>${esc(m.name)}</b>: ${l === "ru" ? "проблема" : l === "en" ? "problem at" : "problemă la"} ${where}`, cq.from.id);
       }
       return;
     }
@@ -652,7 +662,7 @@ async function handleUpdate(upd: any) {
       const { data: m } = await sb.from("members").select("name").eq("tg_id", u.id).maybeSingle();
       const { data: c } = await sb.from("cleanings").select("apartments(address, apt)").eq("id", w.value).maybeSingle();
       const ap: any = c?.apartments ?? {};
-      await notifyAdmins(`⚠️ <b>${esc(m?.name ?? fullName(u))}</b> despre ${esc(ap.address ?? "")}${ap.apt ? `, ap. ${esc(ap.apt)}` : ""}:\n${esc(text || "[fără text]")}`, u.id);
+      await notifyAdmins((l) => `⚠️ <b>${esc(m?.name ?? fullName(u))}</b> ${l === "ru" ? "о" : l === "en" ? "about" : "despre"} ${esc(ap.address ?? "")}${ap.apt ? `, ap. ${esc(ap.apt)}` : ""}:\n${esc(text || (l === "ru" ? "[без текста]" : l === "en" ? "[no text]" : "[fără text]"))}`, u.id);
       await tg("sendMessage", { chat_id: u.id, text: "Спасибо, передал менеджеру." });
       return;
     }
