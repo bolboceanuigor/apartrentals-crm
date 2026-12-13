@@ -8,7 +8,7 @@ const SIGN: Record<string, string> = { MDL: "L", EUR: "€", USD: "$" };
 const fmt = (n: number, c: string) => Math.round(n).toLocaleString("ru-RU") + " " + (SIGN[c] || c);
 
 async function boxes(withInactive = false) {
-  let b = sb.from("cashboxes").select("id, name, kind, member_id, active, sort").order("sort").order("id");
+  let b = sb.from("cashboxes").select("id, name, kind, member_id, active, sort, color").order("sort").order("id");
   if (!withInactive) b = b.eq("active", true);
   const list = await q<any[]>(b);
   const bal = await q<any[]>(sb.rpc("box_balances"));
@@ -19,8 +19,13 @@ async function boxes(withInactive = false) {
 async function ensureMemberBoxes() {
   const ms = await q<any[]>(sb.from("members").select("id, name, role, active").in("role", ["admin", "maid"]));
   const have = new Set((await q<any[]>(sb.from("cashboxes").select("member_id").not("member_id", "is", null))).map((x) => x.member_id));
-  const add = ms.filter((m) => !have.has(m.id) && m.active !== false).map((m) => ({ name: String(m.name || "?").split(" ")[0], kind: "person", member_id: m.id, sort: 10 }));
-  if (add.length) await sb.from("cashboxes").insert(add);
+  const free = await q<any[]>(sb.from("cashboxes").select("id, name").eq("kind", "person").is("member_id", null));
+  const first = (n: string) => String(n || "").trim().split(/\s+/)[0].toLowerCase();
+  for (const m of ms.filter((m) => !have.has(m.id) && m.active !== false)) {
+    const hit = free.find((b) => first(b.name) === first(m.name));
+    if (hit) { await sb.from("cashboxes").update({ member_id: m.id }).eq("id", hit.id); free.splice(free.indexOf(hit), 1); }
+    else await sb.from("cashboxes").insert({ name: String(m.name || "?").split(" ")[0], kind: "person", member_id: m.id, sort: 10 });
+  }
 }
 async function myBox(me: Member) {
   await ensureMemberBoxes();
@@ -32,7 +37,7 @@ async function openShift() {
   const { data } = await sb.from("shifts").select("id, box_id, date_from, note, created_at, cashboxes(name)").eq("closed", false).maybeSingle();
   return data;
 }
-const ROW = "id, kind, day, booking_id, apartment_id, channel, box_id, to_box, amount, currency, category, note, shift_id, created_at, bookings(guest, begin_date, end_date, rc_apartment), apartments(name, address)";
+const ROW = "id, kind, day, booking_id, apartment_id, channel, box_id, to_box, host_box, amount, currency, category, note, shift_id, created_at, bookings(guest, begin_date, end_date, rc_apartment), apartments(name, address)";
 function totals(rows: any[]) {
   const t: any = { in: {}, out: {}, byBox: {} };
   for (const r of rows) {
@@ -64,7 +69,7 @@ function clean(p: any) {
     channel: kind === "in" && CHANNELS.includes(p.channel) ? p.channel : "",
     category: kind === "out" ? str(p.category, 60) : "", note: str(p.note, 300),
     apartment_id: p.apartment_id || null, booking_id: kind === "in" && p.booking_id ? Number(p.booking_id) : null,
-    to_box: kind === "move" ? Number(p.to_box) || null : null, updated_at: new Date().toISOString(),
+    to_box: kind === "move" ? Number(p.to_box) || null : null, host_box: kind === "in" ? Number(p.host_box) || null : null, updated_at: new Date().toISOString(),
   };
   if (!v.box_id) throw new HttpError(400, "Alege cine a luat banii");
   if (kind === "move" && (!v.to_box || v.to_box === v.box_id)) throw new HttpError(400, "Alege cui se dau banii");
@@ -104,7 +109,9 @@ serve(async (action, p, { me }) => {
       if (!ids.length) return {};
       const out: Record<string, any> = {};
       for (const r of await q<any[]>(sb.rpc("booking_paid", { ids }))) (out[r.booking_id] ||= {})[r.currency] = Number(r.total);
-      return out;
+      const hosts: Record<string, number> = {};
+      for (const r of await q<any[]>(sb.rpc("booking_hosts", { ids }))) if (r.host) hosts[r.booking_id] = r.host;
+      return { paid: out, hosts };
     }
     case "booking": {
       return await q(sb.from("money").select(ROW).eq("booking_id", Number(p.id)).order("id"));
@@ -120,6 +127,7 @@ serve(async (action, p, { me }) => {
       const v: any = { name: str(p.name, 40), kind: ["person", "platform", "bank"].includes(p.kind) ? p.kind : "person" };
       if (!v.name) throw new HttpError(400, "Pune numele");
       if (p.active === false) v.active = false;
+      if (typeof p.color === "string" && /^(#[0-9a-fA-F]{6})?$/.test(p.color)) v.color = p.color;
       if (p.id) await q(sb.from("cashboxes").update(v).eq("id", Number(p.id)));
       else await q(sb.from("cashboxes").insert({ ...v, sort: v.kind === "person" ? 10 : 5 }));
       return { ok: true };
