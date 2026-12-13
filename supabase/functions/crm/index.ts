@@ -433,7 +433,8 @@ async function handleApi(req: Request) {
       const { data: one } = await sb.from("bookings").select("raw").eq("rc_apartment", name).limit(1).maybeSingle();
       const rcAptId = String(pick(one?.raw, "data.booking.apartment.id", "data.booking.realty_id") ?? "");
       if (rcAptId) await sb.from("apartments").update({ rc_id: rcAptId }).eq("id", p.apartment_id);
-      await q(sb.from("bookings").update({ apartment_id: p.apartment_id }).eq("rc_apartment", name).is("apartment_id", null));
+      const linked = await q<any[]>(sb.from("bookings").update({ apartment_id: p.apartment_id }).eq("rc_apartment", name).is("apartment_id", null).select("id, apartment_id, end_date, status, guest"));
+      for (const bk of linked ?? []) await syncCleaning(bk);
       return { ok: true };
     }
     case "rc.info": {
@@ -501,6 +502,22 @@ const HOMO: Record<string, string> = { a: "а", c: "с", e: "е", o: "о", p: "�
 const loose = (x: string) => String(x || "").toLowerCase().replace(/[a-zъ]/g, (ch) => HOMO[ch] ?? ch).replace(/[^\p{L}\p{N}]/gu, "");
 const fmtD = (d: string | null) => (d ? `${d.slice(8, 10)}.${d.slice(5, 7)}` : "?");
 
+// Every active booking gets one cleaning on its check-out day (like Rentwill); cancelled ones lose it.
+async function syncCleaning(bk: any) {
+  if (!bk?.id) return;
+  const { data: ex } = await sb.from("cleanings").select("id, status, day").eq("booking_id", bk.id).maybeSingle();
+  if (bk.status !== "active" || !bk.apartment_id || !bk.end_date) {
+    if (ex && ex.status !== "done") await sb.from("cleanings").delete().eq("id", ex.id);
+    return;
+  }
+  const note = "Check-out · " + (bk.guest || "rezervare");
+  if (ex) {
+    if (ex.status !== "done") await sb.from("cleanings").update({ day: bk.end_date, apartment_id: bk.apartment_id }).eq("id", ex.id);
+  } else {
+    await sb.from("cleanings").insert({ day: bk.end_date, apartment_id: bk.apartment_id, booking_id: bk.id, note });
+  }
+}
+
 async function handleRc(body: any) {
   await sb.from("webhook_log").insert({ body });
   const action = String(pick(body, "action", "event", "type") ?? "");
@@ -540,6 +557,8 @@ async function handleRc(body: any) {
     rc_id: rcId, apartment_id: aptRow?.id ?? null, rc_apartment: rcAptName || rcAptId, begin_date: begin, end_date: end,
     guest, phone, amount, currency, status, source, url, raw: body, updated_at: new Date().toISOString(),
   }, { onConflict: "rc_id" });
+  const { data: saved } = await sb.from("bookings").select("id, apartment_id, end_date, status, guest").eq("rc_id", rcId).maybeSingle();
+  await syncCleaning(saved);
 
   const title = esc(aptRow?.name || rcAptName || rcAptId || "?");
   const nights = begin && end ? Math.round((Date.parse(end) - Date.parse(begin)) / 86400000) : null;
