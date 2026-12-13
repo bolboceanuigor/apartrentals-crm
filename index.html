@@ -951,7 +951,7 @@ function renderMyBox() {
   const x = S.mx;
   if (!x || !x.mine) return `<div class="spin" style="margin:20px auto"></div>`;
   return `<div class="page" style="padding-bottom:0"><div class="glow" style="margin:0"><span style="opacity:.85;font-size:13px">${M().myBox}</span><span style="font-weight:800;font-size:24px">${fmtM(x.mine.bal) || '0'}</span>
-    <button class="btn" style="background:#fff;color:#4B3FE0" data-pay="in">＋ ${M().tookMoney}</button></div>
+</div>
     ${x.rows.length ? `<div class="box">${x.rows.slice(0, 10).map((r) => mxRow(r, x.mine.id)).join('')}</div>` : ''}</div>`;
 }
 function renderClose() {

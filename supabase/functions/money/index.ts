@@ -82,7 +82,7 @@ async function walkIn(p: any) {
 }
 
 serve(async (action, p, { me }) => {
-  const admin = me.role === "admin", maid = me.role === "maid";
+  const maid = me.role === "maid";
   switch (action) {
     case "load": {
       if (maid) {
@@ -125,21 +125,11 @@ serve(async (action, p, { me }) => {
       return { ok: true };
     }
     case "add": {
-      if (!admin && !maid) throw new HttpError(403, "Doar vizualizare");
+      needAdmin(me); // only managers record who took the money, also for a cleaner
       const v = clean(p);
-      if (maid) { // a cleaner records only money she herself took from a guest
-        const b = await myBox(me);
-        if (v.kind !== "in") throw new HttpError(403, "Doar încasări");
-        v.box_id = b.id;
-      }
-      if (!v.booking_id && v.kind === "in" && admin) v.booking_id = await walkIn(p);
+      if (!v.booking_id && v.kind === "in") v.booking_id = await walkIn(p);
       const sh = await openShift();
-      const row = await q<any>(sb.from("money").insert({ ...v, shift_id: sh?.id ?? null, created_by: me.id }).select(ROW).single());
-      if (maid) {
-        const what = row.bookings ? `${row.apartments?.name || row.bookings.rc_apartment || ""} · ${row.bookings.guest || ""}` : row.apartments?.name || "";
-        await notifyAdmins(`💵 <b>${esc(me.name)}</b> a luat ${esc(fmt(v.amount, v.currency))}${what ? "\n" + esc(what) : ""}${v.note ? "\n" + esc(v.note) : ""}`);
-      }
-      return row;
+      return await q<any>(sb.from("money").insert({ ...v, shift_id: sh?.id ?? null, created_by: me.id }).select(ROW).single());
     }
     case "update": {
       needAdmin(me);
