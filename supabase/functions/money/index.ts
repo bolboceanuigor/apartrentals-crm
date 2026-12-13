@@ -37,7 +37,7 @@ async function openShift() {
   const { data } = await sb.from("shifts").select("id, box_id, date_from, note, created_at, cashboxes(name)").eq("closed", false).maybeSingle();
   return data;
 }
-const ROW = "id, kind, day, booking_id, apartment_id, channel, box_id, to_box, host_box, amount, currency, category, note, shift_id, created_at, bookings(guest, begin_date, end_date, rc_apartment), apartments(name, address)";
+const ROW = "id, kind, day, booking_id, apartment_id, channel, method, box_id, to_box, host_box, amount, currency, category, note, shift_id, created_at, bookings(guest, begin_date, end_date, rc_apartment), apartments(name, address)";
 function totals(rows: any[]) {
   const t: any = { in: {}, out: {}, byBox: {} };
   for (const r of rows) {
@@ -71,6 +71,12 @@ function clean(p: any) {
     apartment_id: p.apartment_id || null, booking_id: kind === "in" && p.booking_id ? Number(p.booking_id) : null,
     to_box: kind === "move" ? Number(p.to_box) || null : null, host_box: kind === "in" ? Number(p.host_box) || null : null, updated_at: new Date().toISOString(),
   };
+  if (kind === "in") {
+    // Airbnb pays on its site in EUR or USD; a card is paid in EUR; cash in any currency
+    v.method = v.channel === "airbnb" ? "airbnb" : p.method === "card" ? "card" : "cash";
+    if (v.method === "airbnb" && v.currency === "MDL") v.currency = "EUR";
+    if (v.method === "card") v.currency = "EUR";
+  } else v.method = "";
   if (!v.box_id) throw new HttpError(400, "Alege cine a luat banii");
   if (kind === "move" && (!v.to_box || v.to_box === v.box_id)) throw new HttpError(400, "Alege cui se dau banii");
   return v;
@@ -103,6 +109,11 @@ serve(async (action, p, { me }) => {
       const past = await q<any[]>(sb.from("shifts").select("id, box_id, date_from, date_to, closed, verified, note, cashboxes(name)").eq("closed", true).order("date_to", { ascending: false }).limit(12));
       const apts = await q<any[]>(sb.from("apartments").select("id, name, address").order("name"));
       return { boxes: await boxes(), shift, rows, totals: totals(rows), collect: await toCollect(from), past, apts };
+    }
+    case "busy": { // apartments with a guest staying that night (a check-out that day leaves it free)
+      const d = isDay(p.day) ? p.day : todayMd();
+      const rows = await q<any[]>(sb.from("bookings").select("apartment_id").eq("status", "active").not("apartment_id", "is", null).lte("begin_date", d).gt("end_date", d));
+      return [...new Set(rows.map((r) => r.apartment_id))];
     }
     case "paid": {
       const ids = (Array.isArray(p.ids) ? p.ids : []).map(Number).filter(Boolean).slice(0, 2000);
@@ -165,21 +176,26 @@ serve(async (action, p, { me }) => {
       const rows = await q<any[]>(sb.from("money").select("kind, amount, currency, box_id").eq("shift_id", sh.id));
       const t = totals(rows);
       const next = Number(p.next_box) || 0;
-      const lines = [`🔁 <b>Smena închisă</b> · ${esc((sh as any).cashboxes?.name || "")} · ${sh.date_from.slice(8, 10)}.${sh.date_from.slice(5, 7)}–${today.slice(8, 10)}.${today.slice(5, 7)}`];
+      const W = {
+        ro: { t: "Smena închisă", in: "Încasat", out: "Cheltuit", to: "Predat lui" },
+        ru: { t: "Смена закрыта", in: "Получено", out: "Потрачено", to: "Передано" },
+        en: { t: "Shift closed", in: "Received", out: "Spent", to: "Handed to" },
+      };
       const sum = (o: any) => CUR.filter((c) => o[c]).map((c) => fmt(o[c], c)).join(" + ") || "0";
-      lines.push(`Încasat: ${sum(t.in)}`, `Cheltuit: ${sum(t.out)}`);
+      const head = `${esc((sh as any).cashboxes?.name || "")} · ${sh.date_from.slice(8, 10)}.${sh.date_from.slice(5, 7)}–${today.slice(8, 10)}.${today.slice(5, 7)}`;
+      let handed = "";
       if (next && next !== sh.box_id) { // the shift person's cash goes to the next one
         const bal = (await q<any[]>(sb.rpc("box_balances"))).filter((r) => r.box_id === sh.box_id && Number(r.bal) > 0);
         if (bal.length) {
           await q(sb.from("money").insert(bal.map((r) => ({ kind: "move", day: today, box_id: sh.box_id, to_box: next, amount: Number(r.bal), currency: r.currency, note: "predare smenă", shift_id: sh.id, created_by: me.id }))));
           const nb = await q<any>(sb.from("cashboxes").select("name").eq("id", next).single());
-          lines.push(`Predat lui ${esc(nb.name)}: ${bal.map((r) => fmt(Number(r.bal), r.currency)).join(" + ")}`);
+          handed = `${esc(nb.name)}: ${bal.map((r) => fmt(Number(r.bal), r.currency)).join(" + ")}`;
         }
       }
-      await q(sb.from("shifts").update({ closed: true, closed_at: new Date().toISOString(), date_to: today, note: str(p.note, 500) }).eq("id", sh.id));
+      const note = str(p.note, 500);
+      await q(sb.from("shifts").update({ closed: true, closed_at: new Date().toISOString(), date_to: today, note }).eq("id", sh.id));
       if (next) await q(sb.from("shifts").insert({ box_id: next, date_from: today, created_by: me.id }));
-      if (str(p.note)) lines.push(esc(str(p.note, 500)));
-      await notifyAdmins(lines.join("\n"));
+      await notifyAdmins((l) => [`🔁 <b>${W[l].t}</b> · ${head}`, `${W[l].in}: ${sum(t.in)}`, `${W[l].out}: ${sum(t.out)}`, handed ? `${W[l].to} ${handed}` : "", note ? esc(note) : ""].filter(Boolean).join("\n"));
       return { ok: true };
     }
     case "shift": {

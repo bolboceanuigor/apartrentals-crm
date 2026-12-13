@@ -132,6 +132,10 @@ select option{background:#1F222B;color:#F3F4F7}
 .legend{display:flex;gap:14px;padding:0 12px 8px;font-size:12px;color:var(--soft);flex-wrap:wrap}.legend span{display:flex;align-items:center;gap:6px}
 .calbar.host{color:#fff}
 .swatch{width:40px;height:40px;border-radius:20px;border:3px solid transparent;color:var(--soft)}.swatch.on{border-color:#fff}
+.aptiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.aptbtn{border:0;background:var(--card);color:var(--text);border-radius:13px;min-height:54px;padding:6px;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:700;font-size:13px;line-height:1.15;overflow-wrap:anywhere}
+.aptbtn.on{background:var(--g1);color:#fff;box-shadow:0 0 0 2px #fff inset}
+.tilesec{font-size:12px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);margin:10px 2px 6px}
 .chips.wrap{flex-wrap:wrap;margin:0;padding:0;overflow:visible}
 .mcard.on{box-shadow:inset 0 0 0 2px var(--g1)}
 .calwrap{position:fixed;left:0;right:0;top:0;bottom:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
@@ -198,7 +202,7 @@ const I18N = {
     copyLink: 'Copiază linkul botului', roles: '<b>Admin</b> editează tot. <b>Menajeră</b> vede doar curățeniile ei și primește listele în bot. <b>Vizualizare</b> doar vede și copiază.',
     profile: 'Profil', language: 'Limba', homeScreen: 'Pune pe ecranul telefonului', homeAdded: 'Iconița e deja pe ecran.', homeNA: 'Telegram-ul tău nu suportă asta încă — actualizează aplicația.',
     openTg: 'Aplicația se deschide din Telegram.', cantOpen: 'Nu se poate deschide', retry: 'Încearcă din nou', uploading: 'Se încarcă poza…',
-    mx: { title: 'Smena', onShift: 'De smenă', since: 'din', close: 'Închide smena', start: 'Începe smena', noShift: 'Nicio smenă deschisă', gotIn: 'Încasat', spent: 'Cheltuit', income: 'Încasare', expense: 'Cheltuială', move: 'Transfer', toCollect: 'De încasat', take: 'Încasează', boxes: 'Casele', newBox: 'Persoană', ops: 'Operațiuni în smenă', noOps: 'Încă nimic.', past: 'Smene închise', edit: 'Editează', checkin: 'Check-in', walkHint: 'Dacă pui data, apare și în calendar (cu curățenie la plecare).', amount: 'Sumă', cur: 'Valută', channel: 'De unde', whoTook: 'Cine a luat banii', paidFrom: 'Din casa cui', from: 'De la', to: 'Către', category: 'Categorie', optional: 'opțional', day: 'Ziua', note: 'Notă', balance: 'sold', archive: 'Ascunde casa', myBox: 'Banii la mine', tookMoney: 'Am luat bani', nextWho: 'Cine preia smena', nextHint: 'Banii din casa celui de smenă trec automat la cel care preia. Dacă nu alegi pe nimeni, smena doar se închide.', who: 'Cine e de smenă', inHand: (n) => 'La ' + n, reopen: 'Redeschide smena', boxName: 'Numele (ex. Vania)', ch: { airbnb: 'Airbnb', booking: 'Booking', direct: 'Direct', other: 'Altul' }, cat: { clean: 'Curățenie', repair: 'Reparație', supplies: 'Consumabile', salary: 'Salariu', utilities: 'Comunale', other: 'Altele' }, kinds: { person: 'persoană', platform: 'platformă', bank: 'bancă' }, paidT: 'Încasat', host: 'Cine a cazat', colorT: 'Culoarea în calendar', rcPrice: 'Preț în RealtyCalendar' },
+    mx: { title: 'Smena', onShift: 'De smenă', since: 'din', close: 'Închide smena', start: 'Începe smena', noShift: 'Nicio smenă deschisă', gotIn: 'Încasat', spent: 'Cheltuit', income: 'Încasare', expense: 'Cheltuială', move: 'Transfer', toCollect: 'De încasat', take: 'Încasează', boxes: 'Casele', newBox: 'Persoană', ops: 'Operațiuni în smenă', noOps: 'Încă nimic.', past: 'Smene închise', edit: 'Editează', checkin: 'Check-in', walkHint: 'Dacă pui data, apare și în calendar (cu curățenie la plecare).', amount: 'Sumă', cur: 'Valută', channel: 'De unde', whoTook: 'Cine a luat banii', paidFrom: 'Din casa cui', from: 'De la', to: 'Către', category: 'Categorie', optional: 'opțional', day: 'Ziua', note: 'Notă', balance: 'sold', archive: 'Ascunde casa', myBox: 'Banii la mine', tookMoney: 'Am luat bani', nextWho: 'Cine preia smena', nextHint: 'Banii din casa celui de smenă trec automat la cel care preia. Dacă nu alegi pe nimeni, smena doar se închide.', who: 'Cine e de smenă', inHand: (n) => 'La ' + n, reopen: 'Redeschide smena', boxName: 'Numele (ex. Vania)', ch: { airbnb: 'Airbnb', booking: 'Booking', direct: 'Direct', other: 'Altul' }, cat: { clean: 'Curățenie', repair: 'Reparație', supplies: 'Consumabile', salary: 'Salariu', utilities: 'Comunale', other: 'Altele' }, kinds: { person: 'persoană', platform: 'platformă', bank: 'bancă' }, paidT: 'Încasat', bankName: 'Card (cont bancar)', freeApts: 'Apartamente libere', noFree: 'Niciun apartament liber în ziua asta.', method: 'Cum a plătit', meth: { cash: 'Numerar', card: 'Card (€)' }, host: 'Cine a cazat', colorT: 'Culoarea în calendar', rcPrice: 'Preț în RealtyCalendar' },
     navApts: 'Obiecte', cx: { payHow: 'Cum plătim', working: 'lucrează', off: 'liber', maidsDay: 'Menajere', today2: 'azi', money: 'lei', payTypes: { shift: 'Tură · salariu', apt: 'Pe apartament', hour: 'Pe oră', fixed: 'Sumă fixă/lună' }, workToggle: 'Lucrează în ziua asta', salary: 'Salariu pe lună, lei', full: 'Salariu întreg pentru … ture', limit: 'Normă apartamente pe tură', over: 'Peste normă, lei/ap.', aptRate: 'Lei pe apartament', gen: 'Generală, lei', hour: 'Lei pe oră', fixed: 'Sumă fixă pe lună', cycle: 'Prima zi din graficul 3/3 (gol = doar când o adaugi)', phone: 'Telefon', archive: 'Nu mai lucrează la noi', repairs: 'Reparații', addRepair: '+ Reparație', repairNote: 'Ce trebuie reparat?', costQ: 'Cât a costat? (lei, 0 dacă nimic)', fix: 'Rezolvat', salaries: 'Salarii', earned: 'câștigat', paid: 'plătit', balance: 'de plătit', pay: '+ Plată', payQ: 'Suma plătită, lei', days: 'zile', cleans: 'curățenii', mine: 'Lista mea', noMine: 'Nu ai încă liste trimise.', done: 'Gata ✓', general: 'Generală', normal: 'Obișnuită', kind: 'Tip', checklistT: 'Checklist curățenie', every: 'la câte zile (0 = mereu)', deepN: 'Câte sarcini de curățenie profundă pe zi', addItem: '+ Punct', hoursQ: 'Câte ore ai lucrat?', report: 'Raportează o problemă', checkin: 'check-in azi' },
     menu: 'Meniu', cal: 'Calendar', calEmpty: 'Nicio rezervare în perioada asta.', connectRc: 'Conectează RealtyCalendar ca să vină rezervările aici.', rcTitle: 'RealtyCalendar', rcSteps: 'În RealtyCalendar: Настройки → CRM-интеграции → lipește linkul în „Введите URL нового Webhook” → Запустить.', rcStat: (n, d) => 'Rezervări primite: ' + n + (d ? ' · ultima: ' + d : ''), copyUrl: 'Copiază linkul', nights: 'nopți', guest: 'Oaspete', amount: 'Sumă', source: 'Sursă', openRc: 'Deschide în RealtyCalendar', allCats: 'Toate', unknownApt: 'Obiecte negăsite — apasă pe nume ca să le legi', linkTitle: 'Leagă obiectul din RealtyCalendar', linkHint: 'Alege apartamentul din CRM care e același cu acesta. Rezervările lui viitoare se vor lega singure.', linked: 'Legat',
     doneLbl: 'curățat', leftLbl: 'rămas', unsent: (n) => 'lista încă netrimisă · ' + n, whoCleans: 'Cine ce curăță', maidRole: 'Menajeră', notifyNow: 'Trimite-i acum lista în Telegram',
@@ -231,7 +235,7 @@ const I18N = {
     copyLink: 'Копировать ссылку на бота', roles: '<b>Админ</b> редактирует всё. <b>Горничная</b> видит только свои уборки и получает списки в боте. <b>Просмотр</b> — только смотрит и копирует.',
     profile: 'Профиль', language: 'Язык', homeScreen: 'Добавить на экран телефона', homeAdded: 'Иконка уже на экране.', homeNA: 'Ваш Telegram пока не поддерживает это — обновите приложение.',
     openTg: 'Приложение открывается из Telegram.', cantOpen: 'Не удаётся открыть', retry: 'Повторить', uploading: 'Загружаю фото…',
-    mx: { title: 'Смена', onShift: 'На смене', since: 'с', close: 'Закрыть смену', start: 'Начать смену', noShift: 'Открытой смены нет', gotIn: 'Получено', spent: 'Потрачено', income: 'Приход', expense: 'Расход', move: 'Передача', toCollect: 'Получить оплату', take: 'Получить', boxes: 'Кассы', newBox: 'Человек', ops: 'Операции смены', noOps: 'Пока ничего.', past: 'Закрытые смены', edit: 'Изменить', checkin: 'Заезд', walkHint: 'Если указать дату, бронь появится и в календаре (с уборкой при выезде).', amount: 'Сумма', cur: 'Валюта', channel: 'Откуда', whoTook: 'Кто взял деньги', paidFrom: 'Из чьей кассы', from: 'От кого', to: 'Кому', category: 'Категория', optional: 'необязательно', day: 'День', note: 'Заметка', balance: 'остаток', archive: 'Скрыть кассу', myBox: 'Деньги у меня', tookMoney: 'Я взяла деньги', nextWho: 'Кто принимает смену', nextHint: 'Деньги из кассы сменщика сами перейдут к тому, кто принимает. Если никого не выбрать, смена просто закроется.', who: 'Кто на смене', inHand: (n) => 'У ' + n, reopen: 'Открыть смену снова', boxName: 'Имя (напр. Ваня)', ch: { airbnb: 'Airbnb', booking: 'Booking', direct: 'Напрямую', other: 'Другое' }, cat: { clean: 'Уборка', repair: 'Ремонт', supplies: 'Расходники', salary: 'Зарплата', utilities: 'Коммуналка', other: 'Прочее' }, kinds: { person: 'человек', platform: 'площадка', bank: 'банк' }, paidT: 'Оплачено', host: 'Кто заселил', colorT: 'Цвет в календаре', rcPrice: 'Цена в RealtyCalendar' },
+    mx: { title: 'Смена', onShift: 'На смене', since: 'с', close: 'Закрыть смену', start: 'Начать смену', noShift: 'Открытой смены нет', gotIn: 'Получено', spent: 'Потрачено', income: 'Приход', expense: 'Расход', move: 'Передача', toCollect: 'Получить оплату', take: 'Получить', boxes: 'Кассы', newBox: 'Человек', ops: 'Операции смены', noOps: 'Пока ничего.', past: 'Закрытые смены', edit: 'Изменить', checkin: 'Заезд', walkHint: 'Если указать дату, бронь появится и в календаре (с уборкой при выезде).', amount: 'Сумма', cur: 'Валюта', channel: 'Откуда', whoTook: 'Кто взял деньги', paidFrom: 'Из чьей кассы', from: 'От кого', to: 'Кому', category: 'Категория', optional: 'необязательно', day: 'День', note: 'Заметка', balance: 'остаток', archive: 'Скрыть кассу', myBox: 'Деньги у меня', tookMoney: 'Я взяла деньги', nextWho: 'Кто принимает смену', nextHint: 'Деньги из кассы сменщика сами перейдут к тому, кто принимает. Если никого не выбрать, смена просто закроется.', who: 'Кто на смене', inHand: (n) => 'У ' + n, reopen: 'Открыть смену снова', boxName: 'Имя (напр. Ваня)', ch: { airbnb: 'Airbnb', booking: 'Booking', direct: 'Напрямую', other: 'Другое' }, cat: { clean: 'Уборка', repair: 'Ремонт', supplies: 'Расходники', salary: 'Зарплата', utilities: 'Коммуналка', other: 'Прочее' }, kinds: { person: 'человек', platform: 'площадка', bank: 'банк' }, paidT: 'Оплачено', bankName: 'Карта (банк. счёт)', freeApts: 'Свободные квартиры', noFree: 'В этот день свободных квартир нет.', method: 'Как оплатил', meth: { cash: 'Наличные', card: 'Карта (€)' }, host: 'Кто заселил', colorT: 'Цвет в календаре', rcPrice: 'Цена в RealtyCalendar' },
     navApts: 'Объекты', cx: { payHow: 'Как платим', working: 'работает', off: 'выходной', maidsDay: 'Горничные', today2: 'сегодня', money: 'лей', payTypes: { shift: 'Смена · оклад', apt: 'За квартиру', hour: 'Почасовая', fixed: 'Фикс в месяц' }, workToggle: 'Работает в этот день', salary: 'Оклад в месяц, лей', full: 'Полный оклад за … смен', limit: 'Норма квартир за смену', over: 'Сверх нормы, лей за кв.', aptRate: 'Лей за квартиру', gen: 'За генеральную, лей', hour: 'Лей в час', fixed: 'Фикс в месяц', cycle: 'Первый день графика 3/3 (пусто — только когда добавишь)', phone: 'Телефон', archive: 'Больше не работает у нас', repairs: 'Ремонт', addRepair: '+ Ремонт', repairNote: 'Что нужно починить?', costQ: 'Сколько стоило? (лей, 0 если ничего)', fix: 'Сделано', salaries: 'Зарплаты', earned: 'заработано', paid: 'выплачено', balance: 'к выплате', pay: '+ Выплата', payQ: 'Сумма выплаты, лей', days: 'дн.', cleans: 'уборок', mine: 'Мой список', noMine: 'Списков пока нет.', done: 'Готово ✓', general: 'Генеральная', normal: 'Обычная', kind: 'Тип', checklistT: 'Чек-лист уборки', every: 'раз в … дней (0 = всегда)', deepN: 'Сколько задач глубокой уборки в день', addItem: '+ Пункт', hoursQ: 'Сколько часов работали?', report: 'Сообщить о проблеме', checkin: 'заезд сегодня' }, menu: 'Меню', cal: 'Календарь', calEmpty: 'В этот период броней нет.', connectRc: 'Подключите RealtyCalendar, чтобы брони приходили сюда.', rcTitle: 'RealtyCalendar', rcSteps: 'В RealtyCalendar: Настройки → CRM-интеграции → вставьте ссылку в «Введите URL нового Webhook» → Запустить.', rcStat: (n, d) => 'Получено броней: ' + n + (d ? ' · последняя: ' + d : ''), copyUrl: 'Копировать ссылку', nights: 'ночей', guest: 'Гость', amount: 'Сумма', source: 'Источник', openRc: 'Открыть в RealtyCalendar', allCats: 'Все', unknownApt: 'Не найденные объекты — нажмите на название, чтобы связать', linkTitle: 'Связать объект из RealtyCalendar', linkHint: 'Выберите квартиру в CRM, которая соответствует этой. Следующие брони будут связываться сами.', linked: 'Связано',
     doneLbl: 'убрано', leftLbl: 'осталось', unsent: (n) => 'список ещё не отправлен · ' + n, whoCleans: 'Кто что убирает', maidRole: 'Горничная', notifyNow: 'Сразу отправить список в Telegram',
     err: { need_start: 'Сначала нажмите Start в чате с ботом.', no_media: 'Для этой квартиры нет сохранённых фото.', bad_image: 'Не удалось загрузить фото.', name_required: 'Заполните название.' },
@@ -263,7 +267,7 @@ const I18N = {
     copyLink: 'Copy bot link', roles: '<b>Admin</b> edits everything. <b>Cleaner</b> sees only their cleanings and gets the lists from the bot. <b>Viewer</b> only sees and copies.',
     profile: 'Profile', language: 'Language', homeScreen: 'Add to phone home screen', homeAdded: 'The icon is already on your screen.', homeNA: 'Your Telegram does not support this yet — update the app.',
     openTg: 'The app opens from Telegram.', cantOpen: 'Cannot open', retry: 'Try again', uploading: 'Uploading photo…',
-    mx: { title: 'Shift', onShift: 'On shift', since: 'since', close: 'Close shift', start: 'Start shift', noShift: 'No open shift', gotIn: 'Received', spent: 'Spent', income: 'Payment', expense: 'Expense', move: 'Transfer', toCollect: 'To collect', take: 'Collect', boxes: 'Cash boxes', newBox: 'Person', ops: 'Shift operations', noOps: 'Nothing yet.', past: 'Closed shifts', edit: 'Edit', checkin: 'Check-in', walkHint: 'With a date it also goes into the calendar (with a cleaning at check-out).', amount: 'Amount', cur: 'Currency', channel: 'Channel', whoTook: 'Who took the money', paidFrom: 'Paid from', from: 'From', to: 'To', category: 'Category', optional: 'optional', day: 'Day', note: 'Note', balance: 'balance', archive: 'Hide this box', myBox: 'Money I hold', tookMoney: 'I took money', nextWho: 'Who takes over', nextHint: 'The cash of the person on shift moves to whoever takes over. Pick nobody to just close the shift.', who: 'Who is on shift', inHand: (n) => n + ' holds', reopen: 'Reopen shift', boxName: 'Name (e.g. Vania)', ch: { airbnb: 'Airbnb', booking: 'Booking', direct: 'Direct', other: 'Other' }, cat: { clean: 'Cleaning', repair: 'Repair', supplies: 'Supplies', salary: 'Salary', utilities: 'Utilities', other: 'Other' }, kinds: { person: 'person', platform: 'platform', bank: 'bank' }, paidT: 'Paid', host: 'Who checked in', colorT: 'Calendar colour', rcPrice: 'RealtyCalendar price' },
+    mx: { title: 'Shift', onShift: 'On shift', since: 'since', close: 'Close shift', start: 'Start shift', noShift: 'No open shift', gotIn: 'Received', spent: 'Spent', income: 'Payment', expense: 'Expense', move: 'Transfer', toCollect: 'To collect', take: 'Collect', boxes: 'Cash boxes', newBox: 'Person', ops: 'Shift operations', noOps: 'Nothing yet.', past: 'Closed shifts', edit: 'Edit', checkin: 'Check-in', walkHint: 'With a date it also goes into the calendar (with a cleaning at check-out).', amount: 'Amount', cur: 'Currency', channel: 'Channel', whoTook: 'Who took the money', paidFrom: 'Paid from', from: 'From', to: 'To', category: 'Category', optional: 'optional', day: 'Day', note: 'Note', balance: 'balance', archive: 'Hide this box', myBox: 'Money I hold', tookMoney: 'I took money', nextWho: 'Who takes over', nextHint: 'The cash of the person on shift moves to whoever takes over. Pick nobody to just close the shift.', who: 'Who is on shift', inHand: (n) => n + ' holds', reopen: 'Reopen shift', boxName: 'Name (e.g. Vania)', ch: { airbnb: 'Airbnb', booking: 'Booking', direct: 'Direct', other: 'Other' }, cat: { clean: 'Cleaning', repair: 'Repair', supplies: 'Supplies', salary: 'Salary', utilities: 'Utilities', other: 'Other' }, kinds: { person: 'person', platform: 'platform', bank: 'bank' }, paidT: 'Paid', bankName: 'Card (bank account)', freeApts: 'Free apartments', noFree: 'No free apartments that day.', method: 'How they paid', meth: { cash: 'Cash', card: 'Card (€)' }, host: 'Who checked in', colorT: 'Calendar colour', rcPrice: 'RealtyCalendar price' },
     navApts: 'Units', cx: { payHow: 'How we pay', working: 'working', off: 'off', maidsDay: 'Cleaners', today2: 'today', money: 'lei', payTypes: { shift: 'Shift · salary', apt: 'Per apartment', hour: 'Hourly', fixed: 'Fixed per month' }, workToggle: 'Works on this day', salary: 'Monthly salary, lei', full: 'Full salary for … shifts', limit: 'Apartments per shift (norm)', over: 'Over the norm, lei/apt', aptRate: 'Lei per apartment', gen: 'Deep clean, lei', hour: 'Lei per hour', fixed: 'Fixed per month', cycle: 'First day of the 3/3 schedule (empty = only when added)', phone: 'Phone', archive: 'No longer works with us', repairs: 'Repairs', addRepair: '+ Repair', repairNote: 'What needs fixing?', costQ: 'How much did it cost? (lei, 0 if nothing)', fix: 'Fixed', salaries: 'Salaries', earned: 'earned', paid: 'paid', balance: 'to pay', pay: '+ Payout', payQ: 'Amount paid, lei', days: 'days', cleans: 'cleanings', mine: 'My list', noMine: 'No lists sent yet.', done: 'Done ✓', general: 'Deep clean', normal: 'Regular', kind: 'Type', checklistT: 'Cleaning checklist', every: 'every … days (0 = always)', deepN: 'Deep-clean tasks per day', addItem: '+ Item', hoursQ: 'How many hours did you work?', report: 'Report a problem', checkin: 'check-in today' }, menu: 'Menu', cal: 'Calendar', calEmpty: 'No bookings in this period.', connectRc: 'Connect RealtyCalendar so bookings arrive here.', rcTitle: 'RealtyCalendar', rcSteps: 'In RealtyCalendar: Настройки → CRM-интеграции → paste the link into “Введите URL нового Webhook” → Запустить.', rcStat: (n, d) => 'Bookings received: ' + n + (d ? ' · last: ' + d : ''), copyUrl: 'Copy link', nights: 'nights', guest: 'Guest', amount: 'Amount', source: 'Source', openRc: 'Open in RealtyCalendar', allCats: 'All', unknownApt: 'Unmatched units — tap the name to link', linkTitle: 'Link RealtyCalendar unit', linkHint: 'Pick the CRM apartment that is the same unit. Its future bookings will link automatically.', linked: 'Linked',
     doneLbl: 'done', leftLbl: 'left', unsent: (n) => 'list not sent yet · ' + n, whoCleans: 'Who cleans what', maidRole: 'Cleaner', notifyNow: 'Send the list on Telegram now',
     err: { need_start: 'Tap Start in the chat with the bot first.', no_media: 'No photos saved for this apartment.', bad_image: 'The photo could not be uploaded.', name_required: 'Fill in the name.' },
@@ -288,6 +292,7 @@ const ini = (n) => (String(n || '?').trim().split(/\s+/).map((w) => w[0]).join('
 const color = (id) => COLORS[Math.abs(Number(id) || 0) % COLORS.length];
 const aptById = (id) => S.apts.find((a) => a.id === id);
 const memById = (id) => S.members.find((m) => m.id === id);
+const gName = (g) => g && g.name === 'Altele' ? ({ ro: 'Altele', ru: 'Другие', en: 'Other' }[LANG]) : (g ? g.name : '');
 const grpById = (id) => S.groups.find((g) => g.id === Number(id));
 const nObj = (n) => LANG === 'ru' ? n + ' ' + (n % 10 === 1 && n % 100 !== 11 ? 'объект' : [2,3,4].includes(n % 10) && ![12,13,14].includes(n % 100) ? 'объекта' : 'объектов') : LANG === 'en' ? n + (n === 1 ? ' unit' : ' units') : n + (n === 1 ? ' obiect' : ' obiecte');
 const roleName = (r) => r === 'admin' ? T().admin : r === 'maid' ? T().maidRole : T().viewer;
@@ -322,11 +327,22 @@ function confirmBox(msg) {
 }
 function promptBox(msg, val) { return Promise.resolve(window.prompt(msg, val || '')); }
 async function apiF(fn, action, payload) { return api(action, payload, 'https://smqysadguqufdvjgflxx.supabase.co/functions/v1/' + fn); }
+const ERR_TR = {
+  'Acțiune necunoscută': ['Неизвестное действие', 'Unknown action'], 'Alege apartamentul și scrie problema': ['Выберите квартиру и опишите проблему', 'Pick the apartment and describe the problem'],
+  'Alege apartamentul': ['Выберите квартиру', 'Pick the apartment'], 'Alege cine a luat banii': ['Выберите, кто взял деньги', 'Pick who took the money'], 'Alege cine e de smenă': ['Выберите, кто на смене', 'Pick who is on shift'],
+  'Alege cui se dau banii': ['Выберите, кому передать деньги', 'Pick who gets the money'], 'Dată invalidă': ['Неверная дата', 'Invalid date'], 'Este deja o smenă deschisă': ['Смена уже открыта', 'A shift is already open'],
+  'Nu ai casă': ['У вас нет кассы', 'You have no cash box'], 'Nu e smenă deschisă': ['Нет открытой смены', 'No open shift'], 'Nu te poți șterge singur': ['Нельзя удалить самого себя', 'You cannot remove yourself'],
+  'Nu îți poți lua singur drepturile de admin': ['Нельзя снять с себя права админа', 'You cannot remove your own admin rights'], 'Pune numele': ['Укажите имя', 'Enter a name'], 'Pune suma': ['Укажите сумму', 'Enter the amount'], 'Suma lipsește': ['Укажите сумму', 'Enter the amount'],
+  'Username Telegram invalid': ['Неверный username Telegram', 'Invalid Telegram username'], 'Închide întâi smena curentă': ['Сначала закройте текущую смену', 'Close the current shift first'], 'Deschide aplicația din Telegram': ['Откройте приложение из Telegram', 'Open the app from Telegram'],
+  'Semnătură Telegram invalidă': ['Неверная подпись Telegram', 'Invalid Telegram signature'], 'Sesiune expirată — redeschide aplicația': ['Сессия истекла — откройте приложение заново', 'Session expired — reopen the app'], 'Utilizator lipsă': ['Нет пользователя', 'No user'],
+  'Doar adminii pot face asta': ['Это могут только админы', 'Only admins can do this'], 'Doar casa ta': ['Только ваша касса', 'Only your own box'], 'Nu ai acces.': ['Нет доступа.', 'No access.'], 'Nu e curățenia ta': ['Это не ваша уборка', 'Not your cleaning'], 'Nu există': ['Не найдено', 'Not found'], 'Eroare de server': ['Ошибка сервера', 'Server error'],
+};
+const trErr = (m) => !m ? '' : LANG === 'ro' || !ERR_TR[m] ? m : ERR_TR[m][LANG === 'ru' ? 0 : 1];
 async function api(action, payload, url) {
-  const r = await fetch(url || API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ initData: tg ? tg.initData : '', action, payload: payload || {} }) });
+  const r = await fetch(url || API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ initData: tg ? tg.initData : '', action, payload: payload || {}, lang: LANG }) });
   let j = {};
   try { j = await r.json(); } catch (e) {}
-  if (!r.ok) throw new Error((T().err[j.error]) || j.error || ('Error ' + r.status));
+  if (!r.ok) throw new Error((T().err[j.error]) || trErr(j.error) || ('Error ' + r.status));
   return j;
 }
 async function run(fn) { try { return await fn(); } catch (e) { toast(e.message || 'Error'); } }
@@ -410,7 +426,7 @@ function homeResults() {
       return `<button class="gcard" data-group="${g.id}">
         ${g.photo_url ? `<img src="${esc(g.photo_url)}" alt="" loading="lazy">` : `<div class="ph">${IC.building}</div>`}
         <div class="shade"></div>
-        <div class="lbl"><b>${esc(g.name)}</b><span>${nObj(n)}</span></div>
+        <div class="lbl"><b>${esc(gName(g))}</b><span>${nObj(n)}</span></div>
       </button>`;
     }).join('')}${isAdmin() ? `<button class="gcard gadd" data-act="newgroup">${T().newGroup}</button>` : ''}</div>`;
   const list = S.apts.filter((a) => matchQ(a, q));
@@ -445,7 +461,7 @@ function renderGroup(g) {
       ${!(tg && tg.initData) ? `<button data-act="back">${T().back}</button>` : ''}
       ${isAdmin() ? `<button data-act="gphoto">${T().photo}</button><button data-act="grename">${T().rename}</button>` : ''}
     </div>
-    <div class="in"><div class="col"><h1>${esc(g.name)}</h1><span style="opacity:.85;font-size:14px">${nObj(all.length)}</span></div></div>
+    <div class="in"><div class="col"><h1>${esc(gName(g))}</h1><span style="opacity:.85;font-size:14px">${nObj(all.length)}</span></div></div>
     <input type="file" id="gfile" accept="image/*" hidden>
   </div>
   ${tagSet.size ? `<div class="top" style="position:static"><div class="chips"><button class="chip ${S.tag ? '' : 'on'}" data-tag="">∗</button>${[...tagSet.values()].map((t) => `<button class="chip ${S.tag.toLowerCase() === t.toLowerCase() ? 'on' : ''}" data-tag="${esc(t)}">#${esc(t)}</button>`).join('')}</div></div>` : ''}
@@ -462,7 +478,7 @@ function renderAptDetail(a) {
   return backBar('', isAdmin() ? `<button class="btn sm soft" data-act="editapt">${T().edit}</button>` : '') + `
   <div class="page">
     <div class="box" style="padding:16px;display:flex;flex-direction:column;gap:8px">
-      ${g ? `<span class="sub" style="font-weight:600;text-transform:uppercase;letter-spacing:.5px">${esc(g.name)}</span>` : ''}
+      ${g ? `<span class="sub" style="font-weight:600;text-transform:uppercase;letter-spacing:.5px">${esc(gName(g))}</span>` : ''}
       <h2>${esc(title(a))}</h2>
       ${a.address && a.address !== a.name ? `<span style="font-size:16px;color:var(--soft)">${esc(a.address)}</span>` : ''}
       ${a.price ? `<span class="price" style="font-weight:600">${esc(fmtPrice(a.price))}</span>` : ''}
@@ -502,7 +518,7 @@ function renderAptForm(a, gid) {
   return backBar(a.id ? T().editApt : T().newApt) + `
   <form class="page form" id="aptform">
     ${f('name', T().name, 'Дога 302')}
-    <label class="field"><span>${T().group}</span><select name="group_id"><option value="">${T().noGroup}</option>${S.groups.map((g) => `<option value="${g.id}" ${g.id === a.group_id ? 'selected' : ''}>${esc(g.name)}</option>`).join('')}</select></label>
+    <label class="field"><span>${T().group}</span><select name="group_id"><option value="">${T().noGroup}</option>${S.groups.map((g) => `<option value="${g.id}" ${g.id === a.group_id ? 'selected' : ''}>${esc(gName(g))}</option>`).join('')}</select></label>
     ${f('address', T().address, 'str. Ismail 46')}
     <div class="grid3">${f('entrance', T().entrance, '2')}${f('floor', T().floor, '9')}${f('apt', T().apt, '45')}</div>
     <div class="grid2">${f('safe_code', T().safe, T().safePh)}${f('door_code', T().door, '45K1234')}</div>
@@ -604,7 +620,7 @@ function renderClForm(c) {
   <form class="page form" id="clform">
     <label class="field"><span>${T().aptReq}</span><select name="apartment_id" required>
       <option value="">${T().choose}</option>
-      ${S.groups.map((g) => { const items = apts.filter((a) => aptsIn(g.id).includes(a)); return items.length ? `<optgroup label="${esc(g.name)}">${items.map((a) => `<option value="${a.id}" ${a.id === c.apartment_id ? 'selected' : ''}>${esc(title(a))}</option>`).join('')}</optgroup>` : ''; }).join('')}
+      ${S.groups.map((g) => { const items = apts.filter((a) => aptsIn(g.id).includes(a)); return items.length ? `<optgroup label="${esc(gName(g))}">${items.map((a) => `<option value="${a.id}" ${a.id === c.apartment_id ? 'selected' : ''}>${esc(title(a))}</option>`).join('')}</optgroup>` : ''; }).join('')}
     </select></label>
     <label class="field"><span>${T().maid}</span><select name="maid_id">
       <option value="">${T().unassigned}</option>
@@ -641,7 +657,7 @@ function renderCal() {
   groups.forEach((g) => {
     const apts = aptsIn(g.id).sort((a, b) => title(a).localeCompare(title(b), LOCALE(), { numeric: true }));
     if (!apts.length) return;
-    rows.push(`<div class="calsec"><span>${esc(g.name)}</span></div>`);
+    rows.push(`<div class="calsec"><span>${esc(gName(g))}</span></div>`);
     apts.forEach((a) => rows.push(calRow(title(a), S.bookings.filter((b) => b.apartment_id === a.id), start)));
   });
   const orphans = S.bookings.filter((b) => !b.apartment_id);
@@ -662,7 +678,7 @@ function renderCal() {
             return `<div class="calday ${d === today ? 'today' : ''} ${we ? 'we' : ''}"><b>${x.getDate()}</b><span>${x.toLocaleDateString(LOCALE(), { weekday: 'short' }).replace('.', '')}</span></div>`; }).join('')}</div>
         </div>
       </div>
-      <div class="calchips"><div class="chips" style="margin:0;padding:8px 12px">${`<button class="chip ${S.calGroup ? '' : 'on'}" data-calgroup="0">${T().allCats}</button>`}${S.groups.map((g) => `<button class="chip ${S.calGroup === g.id ? 'on' : ''}" data-calgroup="${g.id}">${esc(g.name)}</button>`).join('')}</div>${legend()}</div>
+      <div class="calchips"><div class="chips" style="margin:0;padding:8px 12px">${`<button class="chip ${S.calGroup ? '' : 'on'}" data-calgroup="0">${T().allCats}</button>`}${S.groups.map((g) => `<button class="chip ${S.calGroup === g.id ? 'on' : ''}" data-calgroup="${g.id}">${esc(gName(g))}</button>`).join('')}</div>${legend()}</div>
       ${isAdmin() && S.rc && !S.rc.bookings ? `<div class="calsec"><button class="card" data-act="profile" style="width:calc(100vw - 24px)"><span class="name">${T().rcTitle}</span><span class="sub">${T().connectRc}</span></button></div>` : ''}
       ${S.bkLoading && !S.bookings.length ? '<div class="calsec"><div class="spin" style="margin:20px"></div></div>' : rows.join('')}
       <div style="height:120px"></div>
@@ -844,8 +860,8 @@ function renderView(v) {
   if (v.t === 'maid') { const m = S.cx && S.cx.maids.find((x) => x.id === v.id); return m ? maidSheet(m) : backBar('—'); }
   if (v.t === 'salaries') return renderSalaries();
   if (v.t === 'checklist') return renderChecklist();
-  if (v.t === 'repair') return backBar(T().cx.addRepair) + `<form class="page form" id="repform"><label class="field"><span>${T().aptReq}</span><select name="apartment_id" required><option value="">${T().choose}</option>${S.groups.map((g) => `<optgroup label="${esc(g.name)}">${aptsIn(g.id).sort((a, b) => title(a).localeCompare(title(b), LOCALE(), { numeric: true })).map((a) => `<option value="${a.id}">${esc(title(a))}</option>`).join('')}</optgroup>`).join('')}</select></label><label class="field"><span>${T().cx.repairNote}</span><textarea name="note" required></textarea></label><button class="btn full" type="submit">${T().save}</button></form>`;
-  if (v.t === 'link') return backBar(T().linkTitle) + `<form class="page form" id="linkform"><div class="box" style="padding:14px 16px"><span class="name">${esc(v.name)}</span></div><span class="sub">${T().linkHint}</span><label class="field"><span>${T().aptReq}</span><select name="apartment_id" required><option value="">${T().choose}</option>${S.groups.map((g) => `<optgroup label="${esc(g.name)}">${aptsIn(g.id).sort((a, b) => title(a).localeCompare(title(b), LOCALE(), { numeric: true })).map((a) => `<option value="${a.id}">${esc(title(a))}</option>`).join('')}</optgroup>`).join('')}</select></label><button class="btn full" type="submit">${T().save}</button></form>`;
+  if (v.t === 'repair') return backBar(T().cx.addRepair) + `<form class="page form" id="repform"><label class="field"><span>${T().aptReq}</span><select name="apartment_id" required><option value="">${T().choose}</option>${S.groups.map((g) => `<optgroup label="${esc(gName(g))}">${aptsIn(g.id).sort((a, b) => title(a).localeCompare(title(b), LOCALE(), { numeric: true })).map((a) => `<option value="${a.id}">${esc(title(a))}</option>`).join('')}</optgroup>`).join('')}</select></label><label class="field"><span>${T().cx.repairNote}</span><textarea name="note" required></textarea></label><button class="btn full" type="submit">${T().save}</button></form>`;
+  if (v.t === 'link') return backBar(T().linkTitle) + `<form class="page form" id="linkform"><div class="box" style="padding:14px 16px"><span class="name">${esc(v.name)}</span></div><span class="sub">${T().linkHint}</span><label class="field"><span>${T().aptReq}</span><select name="apartment_id" required><option value="">${T().choose}</option>${S.groups.map((g) => `<optgroup label="${esc(gName(g))}">${aptsIn(g.id).sort((a, b) => title(a).localeCompare(title(b), LOCALE(), { numeric: true })).map((a) => `<option value="${a.id}">${esc(title(a))}</option>`).join('')}</optgroup>`).join('')}</select></label><button class="btn full" type="submit">${T().save}</button></form>`;
   if (v.t === 'booking') { const b = S.bookings.find((x) => x.id === v.id); return b ? renderBooking(b, v) : backBar('—'); }
   if (v.t === 'pay') return renderPay(v);
   if (v.t === 'box') return renderBox(v);
@@ -869,6 +885,7 @@ const M = () => T().mx;
 const fmtM = (o) => CURS.filter((c) => o && Math.round(o[c] || 0)).map((c) => Math.round(o[c]).toLocaleString(LOCALE()) + ' ' + CSIGN[c]).join(' + ');
 const fmt1 = (a, c) => Math.round(a).toLocaleString(LOCALE()) + ' ' + CSIGN[c];
 const boxById = (id) => S.mx && (S.mx.boxes || []).find((b) => b.id === Number(id));
+const bName = (b) => !b ? '?' : b.kind === 'bank' ? M().bankName : b.name;
 const boxIc = (k) => k === 'platform' ? '🌐' : k === 'bank' ? '🏦' : '👤';
 const dShort = (d) => d ? new Date(d + 'T12:00:00').toLocaleDateString(LOCALE(), { day: 'numeric', month: 'short' }) : '';
 async function loadMoney() {
@@ -882,18 +899,18 @@ async function loadPaid() {
 }
 function mxRow(r, boxCtx) {
   const bk = r.bookings, ap = r.apartments;
-  const what = r.kind === 'move' ? `${esc((boxById(r.box_id) || {}).name || '?')} → ${esc((boxById(r.to_box) || {}).name || '?')}`
+  const what = r.kind === 'move' ? `${esc(bName(boxById(r.box_id)))} → ${esc(bName(boxById(r.to_box)))}`
     : r.kind === 'out' ? esc(M().cat[r.category] || r.category || M().expense) + (ap ? ' · ' + esc(ap.name || ap.address) : '')
     : esc((ap && (ap.name || ap.address)) || (bk && bk.rc_apartment) || M().income) + (bk && bk.guest ? ' · ' + esc(bk.guest) : '');
   const sign = r.kind === 'in' ? '+' : r.kind === 'out' ? '−' : boxCtx ? (r.to_box === boxCtx ? '+' : '−') : '⇄';
   const cls = sign === '+' ? 'pos' : sign === '−' ? 'neg' : '';
-  const bn = r.kind !== 'move' ? (boxById(r.box_id) || {}).name : '', chn = r.channel ? M().ch[r.channel] : '';
+  const bn = r.method === 'card' ? M().meth.card : r.kind !== 'move' ? bName(boxById(r.box_id)) : '', chn = r.channel ? M().ch[r.channel] : '';
   const sub = [dShort(r.day), bn, chn !== bn ? chn : '', r.note].filter(Boolean).map(esc).join(' · ');
   return `<button class="item mxr" data-mx="${r.id}"><span class="mxi ${cls}">${r.kind === 'move' ? '⇄' : sign}</span><div class="col" style="flex:1;min-width:0"><span class="name" style="font-size:15px">${what}</span><span class="sub">${sub}</span></div><b class="mxa ${cls}">${sign === '⇄' ? '' : sign}${fmt1(r.amount, r.currency)}</b></button>`;
 }
 function boxCard(b) {
   const bal = fmtM(b.bal);
-  return `<button class="mcard" data-box="${b.id}"><span style="font-size:13px;color:var(--muted)">${boxIc(b.kind)} ${esc(M().kinds[b.kind])}</span><b>${b.color ? `<i class="dot" style="background:${b.color}"></i> ` : ''}${esc(b.name)}</b><span class="mxbal">${bal || '0'}</span></button>`;
+  return `<button class="mcard" data-box="${b.id}"><span style="font-size:13px;color:var(--muted)">${boxIc(b.kind)} ${esc(M().kinds[b.kind])}</span><b>${b.color ? `<i class="dot" style="background:${b.color}"></i> ` : ''}${esc(bName(b))}</b><span class="mxbal">${bal || '0'}</span></button>`;
 }
 function renderSmena() {
   const x = S.mx;
@@ -914,12 +931,21 @@ function renderSmena() {
 }
 function boxPicker(name, sel, filter) {
   const bs = (S.mx ? S.mx.boxes : []).filter(filter || (() => true));
-  return `<div class="chips wrap" data-pick="${name}">${bs.map((b) => `<button type="button" class="chip ${Number(sel) === b.id ? 'on' : ''}" data-v="${b.id}">${b.color ? `<i class="dot" style="background:${b.color}"></i>` : boxIc(b.kind)} ${esc(b.name)}</button>`).join('')}</div><input type="hidden" name="${name}" value="${sel || ''}">`;
+  return `<div class="chips wrap" data-pick="${name}">${bs.map((b) => `<button type="button" class="chip ${Number(sel) === b.id ? 'on' : ''}" data-v="${b.id}">${b.color ? `<i class="dot" style="background:${b.color}"></i>` : boxIc(b.kind)} ${esc(bName(b))}</button>`).join('')}</div><input type="hidden" name="${name}" value="${sel || ''}">`;
 }
 const pick = (name, vals, sel, label) => `<div class="chips wrap" data-pick="${name}">${vals.map((v) => `<button type="button" class="chip ${v === sel ? 'on' : ''}" data-v="${v}">${esc(label ? label(v) : v)}</button>`).join('')}</div><input type="hidden" name="${name}" value="${esc(sel || '')}">`;
 function aptSelect(sel, req) {
-  return `<select name="apartment_id" ${req ? 'required' : ''}><option value="">${T().choose}</option>${S.groups.map((g) => `<optgroup label="${esc(g.name)}">${aptsIn(g.id).sort((a, b) => title(a).localeCompare(title(b), LOCALE(), { numeric: true })).map((a) => `<option value="${a.id}" ${a.id === sel ? 'selected' : ''}>${esc(title(a))}</option>`).join('')}</optgroup>`).join('')}</select>`;
+  return `<select name="apartment_id" ${req ? 'required' : ''}><option value="">${T().choose}</option>${S.groups.map((g) => `<optgroup label="${esc(gName(g))}">${aptsIn(g.id).sort((a, b) => title(a).localeCompare(title(b), LOCALE(), { numeric: true })).map((a) => `<option value="${a.id}" ${a.id === sel ? 'selected' : ''}>${esc(title(a))}</option>`).join('')}</optgroup>`).join('')}</select>`;
 }
+function aptTiles(v) {
+  if (!v.busy) return '<div class="spin" style="margin:10px auto"></div>';
+  const busy = new Set(v.busy);
+  const out = S.groups.map((g) => { const list = aptsIn(g.id).filter((a) => !busy.has(a.id)).sort((a, b) => title(a).localeCompare(title(b), LOCALE(), { numeric: true }));
+    return list.length ? `<div class="tilesec">${esc(gName(g))}</div><div class="aptiles">${list.map((a) => `<button type="button" class="aptbtn ${v.apt === a.id ? 'on' : ''}" data-tile="${a.id}">${esc(title(a))}</button>`).join('')}</div>` : ''; }).join('');
+  return out || `<div class="empty" style="padding:12px">${M().noFree}</div>`;
+}
+function loadBusy(v, day) { v.busy = null; v.bd = day; apiF('money', 'busy', { day }).then((ids) => { if (v.bd !== day) return; v.busy = ids; if (v.apt && ids.includes(v.apt)) v.apt = ''; const g = $('#aptgrid'); if (g) { g.innerHTML = aptTiles(v); bindTiles(v); const h = $('#payform input[name="apartment_id"]'); if (h) h.value = v.apt || ''; } }).catch((e) => toast(e.message)); }
+function bindTiles(v) { document.querySelectorAll('[data-tile]').forEach((t) => t.onclick = () => { v.apt = t.dataset.tile; document.querySelectorAll('[data-tile]').forEach((x) => x.classList.toggle('on', x === t)); $('#payform input[name="apartment_id"]').value = v.apt; }); }
 function renderPay(v) {
   const r = v.id ? (v.row || {}) : {};
   const kind = r.kind || v.kind || 'in';
@@ -931,15 +957,16 @@ function renderPay(v) {
   const a = bk && bk.apartment_id && aptById(bk.apartment_id);
   return backBar(ttl) + `<form class="page form" id="payform" data-kind="${kind}">
     ${kind === 'in' && bk ? `<div class="box" style="padding:14px 16px;display:flex;flex-direction:column;gap:2px"><span class="name">${esc(a ? title(a) : bk.rc_apartment || '')}</span><span class="sub">${esc([dShort(bk.begin_date) + ' → ' + dShort(bk.end_date), bk.guest].filter(Boolean).join(' · '))}</span></div><input type="hidden" name="booking_id" value="${bk.id}"><input type="hidden" name="apartment_id" value="${esc(bk.apartment_id || '')}">` : ''}
-    ${kind === 'in' && !bk && !mine ? `<label class="field"><span>${T().aptReq}</span>${aptSelect(r.apartment_id, false)}</label>
-      ${!v.id ? `<div class="grid2"><label class="field"><span>${M().checkin}</span><input type="date" name="begin_date" value="${addDays(0)}"></label><label class="field"><span>${T().nights}</span><input name="nights" inputmode="numeric" value="1"></label></div>
-      <label class="field"><span>${T().guest}</span><input name="guest"></label><span class="sub">${M().walkHint}</span>` : ''}` : ''}
+    ${kind === 'in' && !bk && !mine ? (v.id ? `<label class="field"><span>${T().aptReq}</span>${aptSelect(r.apartment_id, false)}</label>` : `<div class="grid2"><label class="field"><span>${M().checkin}</span><input type="date" name="begin_date" value="${esc(v.bd || addDays(0))}"></label><label class="field"><span>${T().nights}</span><input name="nights" inputmode="numeric" value="1"></label></div>
+      <div class="field"><span>${M().freeApts}</span><div id="aptgrid">${aptTiles(v)}</div><input type="hidden" name="apartment_id" value="${esc(v.apt || '')}"></div>
+      <label class="field"><span>${T().guest}</span><input name="guest"></label><span class="sub">${M().walkHint}</span>`) : ''}
     ${kind === 'in' && !bk && mine ? `<label class="field"><span>${T().aptReq}</span>${aptSelect('', true)}</label>` : ''}
+    ${kind === 'in' ? `<div class="field"><span>${M().channel}</span>${pick('channel', CHS, r.channel || v.ch || 'direct', (c) => M().ch[c])}</div>
+    <div class="field" id="mwrap"><span>${M().method}</span>${pick('method', ['cash', 'card'], r.method === 'card' ? 'card' : 'cash', (c) => M().meth[c])}</div>` : ''}
     <div class="grid2" style="grid-template-columns:1.4fr 1fr"><label class="field"><span>${M().amount}</span><input name="amount" inputmode="decimal" required value="${r.amount ? Number(r.amount) : ''}" placeholder="0" style="font-size:22px;font-weight:700"></label>
-      <div class="field"><span>${M().cur}</span>${pick('currency', CURS, r.currency || (kind === 'in' && v.cur) || 'MDL', (c) => CSIGN[c] === 'L' ? 'lei' : CSIGN[c])}</div></div>
-    ${kind === 'in' ? `<div class="field"><span>${M().channel}</span>${pick('channel', CHS, r.channel || v.ch || 'direct', (c) => M().ch[c])}</div>` : ''}
+      <div class="field"><span>${M().cur}</span>${pick('currency', CURS, r.currency || (kind === 'in' && v.ch === 'airbnb' ? 'EUR' : 'MDL'), (c) => CSIGN[c] === 'L' ? 'lei' : CSIGN[c])}</div></div>
     ${kind === 'out' ? `<div class="field"><span>${M().category}</span>${pick('category', XCATS, r.category || 'other', (c) => M().cat[c])}</div>` : ''}
-    ${!mine ? `<div class="field"><span>${kind === 'in' ? M().whoTook : kind === 'out' ? M().paidFrom : M().from}</span>${boxPicker('box_id', r.box_id || v.box || (kind === 'in' && v.ch === 'airbnb' ? (S.mx.boxes.find((b) => b.name === 'Airbnb') || {}).id : shiftBox || myBox))}</div>` : ''}
+    ${!mine ? `<div class="field" id="whowrap"><span>${kind === 'in' ? M().whoTook : kind === 'out' ? M().paidFrom : M().from}</span>${boxPicker('box_id', (kind === 'in' && r.method !== 'cash' && r.id) ? '' : r.box_id || v.box || shiftBox || myBox, kind === 'in' ? (b) => b.kind === 'person' : null)}</div>` : ''}
     ${kind === 'in' && !mine ? `<div class="field"><span>${M().host}</span>${boxPicker('host_box', r.host_box || v.host || shiftBox || myBox, (b) => b.kind === 'person')}</div>` : ''}
     ${kind === 'move' ? `<div class="field"><span>${M().to}</span>${boxPicker('to_box', r.to_box || v.to)}</div>` : ''}
     ${kind === 'out' ? `<label class="field"><span>${T().aptReq} (${M().optional})</span>${aptSelect(r.apartment_id, false)}</label>` : ''}
@@ -951,7 +978,7 @@ function renderPay(v) {
 function renderBox(v) {
   const b = boxById(v.id); if (!b) return backBar('—');
   const adm = isAdmin();
-  return backBar(b.name, adm ? `<button class="btn sm ghost" data-act="renbox">✎</button>` : '') + `<div class="page">
+  return backBar(bName(b), adm ? `<button class="btn sm ghost" data-act="renbox">✎</button>` : '') + `<div class="page">
     <div class="glow" style="margin:0"><span style="opacity:.85;font-size:13px">${boxIc(b.kind)} ${esc(M().kinds[b.kind])} · ${M().balance}</span><span style="font-weight:800;font-size:26px">${fmtM(b.bal) || '0'}</span></div>
     ${adm ? `<div class="grid3"><button class="btn soft" data-pay="in" data-box="${b.id}">＋</button><button class="btn soft" data-pay="out" data-box="${b.id}">−</button><button class="btn soft" data-pay="move" data-box="${b.id}">⇄</button></div>` : ''}
     <div class="box">${!v.rows ? '<div class="spin" style="margin:20px auto"></div>' : v.rows.length ? v.rows.map((r) => mxRow(r, b.id)).join('') : `<div class="empty" style="padding:18px">${M().noOps}</div>`}</div>
@@ -997,13 +1024,23 @@ function renderShiftView(v) {
     <div class="box">${d.rows.length ? d.rows.map((r) => mxRow(r)).join('') : `<div class="empty" style="padding:18px">${M().noOps}</div>`}</div>
     ${isAdmin() && !(S.mx && S.mx.shift) ? `<button class="btn ghost full" data-act="reopen">${M().reopen}</button>` : ''}</div>`;
 }
+// Airbnb: paid on the site in € or $, lands in the Airbnb box. Card: € to the bank account. Cash: any currency, in someone's hands.
+function payRules() {
+  const f = $('#payform'); if (!f || f.dataset.kind !== 'in') return;
+  const val = (n) => (f.querySelector(`input[name="${n}"]`) || {}).value;
+  const setPick = (n, v) => { const w = f.querySelector(`[data-pick="${n}"]`); if (!w) return; w.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x.dataset.v === v)); w.nextElementSibling.value = v; };
+  const show = (id, on) => { const e = f.querySelector('#' + id); if (e) e.style.display = on ? '' : 'none'; };
+  const ch = val('channel'), m = ch === 'airbnb' ? 'airbnb' : val('method') || 'cash';
+  show('mwrap', ch !== 'airbnb'); show('whowrap', m === 'cash');
+  const allowed = m === 'airbnb' ? ['EUR', 'USD'] : m === 'card' ? ['EUR'] : CURS;
+  f.querySelectorAll('[data-pick="currency"] button').forEach((x) => { x.style.display = allowed.includes(x.dataset.v) ? '' : 'none'; });
+  if (!allowed.includes(val('currency'))) setPick('currency', allowed[0]);
+}
 function bindPick() {
-  const bw0 = document.querySelector('[data-pick="box_id"]'); if (bw0) bw0.dataset.def = bw0.nextElementSibling.value;
   document.querySelectorAll('[data-pick]').forEach((w) => w.querySelectorAll('button').forEach((b) => b.onclick = () => {
     w.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b));
     w.nextElementSibling.value = b.dataset.v;
-    if (w.dataset.pick === 'channel') { const ab = S.mx && (S.mx.boxes || []).find((x) => x.name.toLowerCase() === b.dataset.v); const bw = document.querySelector('[data-pick="box_id"]');
-      if (bw && !bw.dataset.touched) { const id = ab ? ab.id : Number(bw.dataset.def); bw.querySelectorAll('button').forEach((x) => x.classList.toggle('on', Number(x.dataset.v) === id)); bw.nextElementSibling.value = id || ''; } }
+    if (w.closest('#payform')) payRules();
     if (w.dataset.pick === 'box_id') w.dataset.touched = '1';
   }));
 }
@@ -1020,11 +1057,16 @@ function bindSmena() {
 }
 function openBox(id) { const v = { t: 'box', id }; push(v); apiF('money', 'box', { id }).then((d) => { v.rows = d.rows; render(); }).catch((e) => toast(e.message)); }
 function bindMoneyView(v) {
-  bindPick(); bindSmena();
+  bindPick(); bindSmena(); payRules();
   if (v.t === 'pay') {
     const f = $('#payform');
+    if ($('#aptgrid')) { bindTiles(v); if (!v.busy) loadBusy(v, v.bd || addDays(0)); const di = f.querySelector('input[name="begin_date"]'); if (di) di.onchange = () => { $('#aptgrid').innerHTML = aptTiles({}); loadBusy(v, di.value); }; }
     f.onsubmit = (e) => { e.preventDefault(); run(async () => {
       const fd = Object.fromEntries(new FormData(f)); fd.kind = f.dataset.kind;
+      if (fd.kind === 'in' && S.mx) { const bs = S.mx.boxes;
+        if (fd.channel === 'airbnb') fd.box_id = (bs.find((b) => b.kind === 'platform' && /airbnb/i.test(b.name)) || {}).id;
+        else if (fd.method === 'card') fd.box_id = (bs.find((b) => b.kind === 'bank') || {}).id; }
+      if ($('#aptgrid') && !fd.apartment_id) { toast(trErr('Alege apartamentul')); return; }
       if (fd.begin_date && fd.apartment_id) fd.new_booking = { begin_date: fd.begin_date, nights: fd.nights, guest: fd.guest };
       f.querySelector('[type=submit]').disabled = true;
       try { if (v.id) await apiF('money', 'update', { ...fd, id: v.id }); else await apiF('money', 'add', fd); } finally { f.querySelector('[type=submit]').disabled = false; }
@@ -1282,7 +1324,7 @@ function bindProfile() {
 }
 
 // ---------- start ----------
-const APP_V = '10';
+const APP_V = '11';
 // an old button in the chat may open an old copy: jump to the newest one
 async function freshCheck() {
   try {

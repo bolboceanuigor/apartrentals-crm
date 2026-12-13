@@ -59,9 +59,13 @@ export async function tg(method: string, body: Record<string, unknown>) {
   if (!j.ok) console.error("tg", method, j.description);
   return j;
 }
-export async function notifyAdmins(text: string, exceptTg?: number) {
-  const { data } = await sb.from("members").select("tg_id").eq("role", "admin").eq("started", true).not("tg_id", "is", null);
-  for (const a of data ?? []) if (a.tg_id !== exceptTg) await tg("sendMessage", { chat_id: a.tg_id, text, parse_mode: "HTML" });
+export type Lang = "ro" | "ru" | "en";
+export async function notifyAdmins(text: string | ((l: Lang) => string), exceptTg?: number) {
+  const { data } = await sb.from("members").select("tg_id, lang").eq("role", "admin").eq("started", true).not("tg_id", "is", null);
+  for (const a of data ?? []) if (a.tg_id !== exceptTg) {
+    const l: Lang = ["ro", "ru", "en"].includes(a.lang) ? a.lang : "ro";
+    await tg("sendMessage", { chat_id: a.tg_id, text: typeof text === "function" ? text(l) : text, parse_mode: "HTML" });
+  }
 }
 
 export const esc = (s: unknown) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -93,6 +97,7 @@ export function serve(handler: (action: string, p: any, ctx: { me: Member; user:
       if (req.method !== "POST") return json({ ok: true });
       const body = await req.json().catch(() => ({}));
       const { me, user } = await auth(String(body.initData ?? ""));
+      if (["ro", "ru", "en"].includes(body.lang) && (me as any).lang !== body.lang) { await sb.from("members").update({ lang: body.lang }).eq("id", me.id); (me as any).lang = body.lang; }
       return json(await handler(String(body.action ?? ""), body.payload ?? {}, { me, user, req }));
     } catch (e) {
       if (e instanceof HttpError) return json({ error: e.message }, e.status);
