@@ -426,6 +426,16 @@ async function handleApi(req: Request) {
         .eq("status", "active").lte("begin_date", p.to).gte("end_date", p.from).order("begin_date"));
       return { bookings: rows };
     }
+    case "rc.link": {
+      needAdmin(me);
+      const name = str(p.rc_apartment, 200);
+      if (!name || !p.apartment_id) throw new HttpError(400, "Alege apartamentul");
+      const { data: one } = await sb.from("bookings").select("raw").eq("rc_apartment", name).limit(1).maybeSingle();
+      const rcAptId = String(pick(one?.raw, "data.booking.apartment.id", "data.booking.realty_id") ?? "");
+      if (rcAptId) await sb.from("apartments").update({ rc_id: rcAptId }).eq("id", p.apartment_id);
+      await q(sb.from("bookings").update({ apartment_id: p.apartment_id }).eq("rc_apartment", name).is("apartment_id", null));
+      return { ok: true };
+    }
     case "rc.info": {
       needAdmin(me);
       const { data: sec } = await sb.from("settings").select("value").eq("key", "rc_secret").maybeSingle();
@@ -486,6 +496,9 @@ const toDay = (v: any) => {
   return m[1].length === 4 ? `${m[1]}-${m[2]}-${m[3]}` : `${m[3]}-${m[2]}-${m[1]}`;
 };
 const norm = (x: string) => String(x || "").toLowerCase().replace(/\s+/g, " ").trim();
+// Loose key: look-alike Latin letters to Cyrillic, no spaces or punctuation ("Tecuci2к" == "Tecuci 2к").
+const HOMO: Record<string, string> = { a: "а", c: "с", e: "е", o: "о", p: "р", x: "х", k: "к", y: "у", m: "м", t: "т", h: "н", b: "в", i: "і", "ъ": "ь" };
+const loose = (x: string) => String(x || "").toLowerCase().replace(/[a-zъ]/g, (ch) => HOMO[ch] ?? ch).replace(/[^\p{L}\p{N}]/gu, "");
 const fmtD = (d: string | null) => (d ? `${d.slice(8, 10)}.${d.slice(5, 7)}` : "?");
 
 async function handleRc(body: any) {
@@ -505,7 +518,7 @@ async function handleRc(body: any) {
   const end = toDay(pick(b, "end_date", "departure", "date_to", "check_out", "end_date"));
   const amountRaw = pick(b, "amount", "price", "total", "sum", "full_price");
   const amount = amountRaw == null ? null : Number(String(amountRaw).replace(",", ".")) || null;
-  const currency = String(pick(b, "currency", "currency_code") ?? "");
+  const currency = String(pick(b, "currency", "currency_code") ?? "L");
   const source = String(pick(b, "source", "source_name", "channel", "platform") ?? "");
   const url = String(pick(data, "url") ?? pick(b, "url") ?? "");
   void client;
@@ -515,11 +528,13 @@ async function handleRc(body: any) {
   if (rcAptId) ({ data: aptRow } = await sb.from("apartments").select("id, name").eq("rc_id", rcAptId).maybeSingle());
   if (!aptRow && rcAptName) {
     const { data: all } = await sb.from("apartments").select("id, name, address");
-    aptRow = (all ?? []).find((a: any) => norm(a.name) === norm(rcAptName) || (a.address && norm(a.address) === norm(rcAptName))) ?? null;
+    aptRow = (all ?? []).find((a: any) => norm(a.name) === norm(rcAptName) || (a.address && norm(a.address) === norm(rcAptName)))
+      ?? (all ?? []).find((a: any) => loose(a.name) === loose(rcAptName)) ?? null;
     if (aptRow && rcAptId) await sb.from("apartments").update({ rc_id: rcAptId }).eq("id", aptRow.id);
   }
 
-  const status = /cancel/.test(action) ? "cancelled" : /delete/.test(action) ? "deleted" : "active";
+  const status = /cancel/.test(action) || pick(b, "canceled_date") ? "cancelled"
+    : /delete/.test(action) || b?.is_delete === true || pick(b, "deleted_date") ? "deleted" : "active";
   const { data: prev } = await sb.from("bookings").select("begin_date, end_date, status").eq("rc_id", rcId).maybeSingle();
   await sb.from("bookings").upsert({
     rc_id: rcId, apartment_id: aptRow?.id ?? null, rc_apartment: rcAptName || rcAptId, begin_date: begin, end_date: end,

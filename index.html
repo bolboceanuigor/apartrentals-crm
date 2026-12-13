@@ -48,8 +48,8 @@ h2{margin:0;font-size:22px;font-weight:700;letter-spacing:-.3px}
 .tagb{font-size:13px;color:var(--y);background:var(--yBg);border-radius:8px;padding:4px 9px}
 .wrap{flex-wrap:wrap}
 .fab{position:fixed;right:18px;bottom:calc(104px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:29px;border:0;background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 24px rgba(62,90,255,.4);z-index:6}
-nav{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));height:76px;border-radius:38px;background:var(--card);border:1px solid #2E323D;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:6px;z-index:7;box-shadow:0 10px 30px rgba(0,0,0,.5)}
-nav button{border:0;background:transparent;border-radius:32px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--soft);font-size:12px;font-weight:500}
+nav{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));height:76px;border-radius:38px;background:var(--card);border:1px solid #2E323D;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:6px;z-index:7;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+nav button{border:0;background:transparent;border-radius:32px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--soft);font-size:11px;font-weight:500;min-width:0;overflow:hidden;white-space:nowrap}
 nav button.on{background:var(--card2);color:var(--y);font-weight:600}
 nav svg{stroke:currentColor}
 .box{background:var(--card);border-radius:20px;overflow:hidden}
@@ -116,21 +116,32 @@ nav svg{stroke:currentColor}
 .big2 b{display:block;font-size:40px;font-weight:800;line-height:1}
 .sec{font-size:13px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--muted);padding:14px 16px 0}
 select option{background:#1F222B;color:#F3F4F7}
-.calwrap{overflow-x:auto;margin:0 0 0 0;-webkit-overflow-scrolling:touch}
+.calwrap{position:fixed;left:0;right:0;top:0;bottom:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .calgrid{position:relative}
-.calhead,.calrow{display:flex;align-items:stretch}
-.calhead{position:sticky;top:0;z-index:3;background:var(--bg)}
-.calname{position:sticky;left:0;z-index:2;flex:none;width:130px;background:var(--bg);padding:0 10px 0 14px;display:flex;align-items:center;font-size:13px;font-weight:700;color:var(--text);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;border-right:1px solid var(--line)}
-.calday{flex:none;width:46px;display:flex;flex-direction:column;align-items:center;padding:6px 0;color:var(--soft);font-size:11px;border-bottom:1px solid var(--line)}
-.calday b{font-size:16px;color:var(--text)}
-.calday.we b,.calday.we span{color:#FF8A8A}
-.calday.today{background:linear-gradient(135deg,var(--g1),var(--g2));border-radius:12px}
+.calhead{display:flex;position:sticky;top:0;z-index:4;background:#1B1E27;border-bottom:1px solid var(--line)}
+.calcorner{position:sticky;left:0;z-index:5;flex:none;width:132px;background:#1B1E27;display:flex;align-items:flex-end;padding:0 0 18px 10px;border-right:1px solid var(--line)}
+.calcorner button{border:0;background:transparent;color:var(--y);font-weight:700;font-size:15px;padding:6px 4px}
+.calmonth{position:sticky;left:132px;width:calc(100vw - 132px);display:flex;align-items:center;justify-content:center;gap:14px;height:48px;font-weight:800;font-size:18px}
+.calmonth span{display:flex;align-items:center;gap:8px}
+.calmonth span svg{stroke:var(--y)}
+.calmonth button{border:0;background:var(--card2);color:var(--text);width:34px;height:34px;border-radius:17px;font-size:18px;font-weight:700}
+.calrow{display:flex;height:48px;border-bottom:1px solid var(--line)}
+.calname{position:sticky;left:0;z-index:2;flex:none;width:132px;background:var(--bg);padding:0 8px 0 14px;display:flex;align-items:center;font-size:14px;font-weight:700;color:var(--y);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;border:0;border-right:1px solid var(--line);text-align:left}
+.calname.link{text-decoration:underline;color:#FFB46B}
+.calday{flex:none;width:48px;display:flex;flex-direction:column;align-items:center;padding:4px 0 8px;color:var(--soft);font-size:12px;border-left:1px solid var(--line)}
+.calday b{font-size:18px;color:var(--text);line-height:1.2}
+.calday.we b,.calday.we span{color:#FF7A7A}
+.calday.today{background:linear-gradient(160deg,var(--g1),var(--g2))}
 .calday.today b,.calday.today span{color:#fff}
-.calrow{height:44px;border-bottom:1px solid var(--line)}
-.calcells{position:relative;flex:none;background-image:linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:46px 100%}
-.caltoday{position:absolute;top:0;bottom:0;width:46px;background:rgba(124,108,255,.12)}
-.calbar{position:absolute;top:7px;height:30px;border:0;border-radius:10px;background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff;font-size:12px;font-weight:700;padding:0 8px;text-align:left;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.calsec{padding:12px 14px 6px;font-size:12px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--muted);position:sticky;left:0;width:fit-content}
+.calcells{position:relative;flex:none;background-image:linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:48px 100%}
+.caltoday{position:absolute;top:0;bottom:0;width:48px;background:rgba(124,108,255,.13);border-left:2px solid var(--g1);border-right:2px solid var(--g1)}
+.calbar{position:absolute;top:8px;height:32px;border:0;border-radius:9px;background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff;font-size:12px;font-weight:700;padding:0 6px 0 9px;display:flex;align-items:center;justify-content:space-between;gap:6px;overflow:hidden;white-space:nowrap}
+.calbar.ota{background:#B9E3B2;color:#17331A}
+.calbar.man{background:#D9B8E3;color:#2E1838}
+.calbar .g{overflow:hidden;text-overflow:ellipsis}
+.calbar .p{flex:none;background:#fff;color:#C8102E;border-radius:6px;padding:2px 5px;font-size:12px}
+.calsec{position:sticky;left:0;width:100vw;padding:12px 14px 6px;font-size:12px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--muted);background:var(--bg);border-bottom:1px solid var(--line)}
+.calchips{position:sticky;left:0;width:100vw;background:var(--bg)}
 </style>
 </head>
 <body>
@@ -169,7 +180,7 @@ const I18N = {
     copyLink: 'Copiază linkul botului', roles: '<b>Admin</b> editează tot. <b>Menajeră</b> vede doar curățeniile ei și primește listele în bot. <b>Vizualizare</b> doar vede și copiază.',
     profile: 'Profil', language: 'Limba', homeScreen: 'Pune pe ecranul telefonului', homeAdded: 'Iconița e deja pe ecran.', homeNA: 'Telegram-ul tău nu suportă asta încă — actualizează aplicația.',
     openTg: 'Aplicația se deschide din Telegram.', cantOpen: 'Nu se poate deschide', retry: 'Încearcă din nou', uploading: 'Se încarcă poza…',
-    cal: 'Calendar', calEmpty: 'Nicio rezervare în perioada asta.', connectRc: 'Conectează RealtyCalendar ca să vină rezervările aici.', rcTitle: 'RealtyCalendar', rcSteps: 'În RealtyCalendar: Настройки → CRM-интеграции → lipește linkul în „Введите URL нового Webhook” → Запустить.', rcStat: (n, d) => 'Rezervări primite: ' + n + (d ? ' · ultima: ' + d : ''), copyUrl: 'Copiază linkul', nights: 'nopți', guest: 'Oaspete', amount: 'Sumă', source: 'Sursă', openRc: 'Deschide în RealtyCalendar', allCats: 'Toate', unknownApt: 'Obiecte negăsite',
+    navApts: 'Obiecte', menu: 'Meniu', cal: 'Calendar', calEmpty: 'Nicio rezervare în perioada asta.', connectRc: 'Conectează RealtyCalendar ca să vină rezervările aici.', rcTitle: 'RealtyCalendar', rcSteps: 'În RealtyCalendar: Настройки → CRM-интеграции → lipește linkul în „Введите URL нового Webhook” → Запустить.', rcStat: (n, d) => 'Rezervări primite: ' + n + (d ? ' · ultima: ' + d : ''), copyUrl: 'Copiază linkul', nights: 'nopți', guest: 'Oaspete', amount: 'Sumă', source: 'Sursă', openRc: 'Deschide în RealtyCalendar', allCats: 'Toate', unknownApt: 'Obiecte negăsite — apasă pe nume ca să le legi', linkTitle: 'Leagă obiectul din RealtyCalendar', linkHint: 'Alege apartamentul din CRM care e același cu acesta. Rezervările lui viitoare se vor lega singure.', linked: 'Legat',
     doneLbl: 'curățat', leftLbl: 'rămas', unsent: (n) => 'lista încă netrimisă · ' + n, whoCleans: 'Cine ce curăță', maidRole: 'Menajeră', notifyNow: 'Trimite-i acum lista în Telegram',
     err: { need_start: 'Apasă întâi Start în chatul cu botul.', no_media: 'Nu sunt poze salvate pentru acest apartament.', bad_image: 'Poza nu a putut fi încărcată.', name_required: 'Completează numele.' },
   },
@@ -200,7 +211,7 @@ const I18N = {
     copyLink: 'Копировать ссылку на бота', roles: '<b>Админ</b> редактирует всё. <b>Горничная</b> видит только свои уборки и получает списки в боте. <b>Просмотр</b> — только смотрит и копирует.',
     profile: 'Профиль', language: 'Язык', homeScreen: 'Добавить на экран телефона', homeAdded: 'Иконка уже на экране.', homeNA: 'Ваш Telegram пока не поддерживает это — обновите приложение.',
     openTg: 'Приложение открывается из Telegram.', cantOpen: 'Не удаётся открыть', retry: 'Повторить', uploading: 'Загружаю фото…',
-    cal: 'Календарь', calEmpty: 'В этот период броней нет.', connectRc: 'Подключите RealtyCalendar, чтобы брони приходили сюда.', rcTitle: 'RealtyCalendar', rcSteps: 'В RealtyCalendar: Настройки → CRM-интеграции → вставьте ссылку в «Введите URL нового Webhook» → Запустить.', rcStat: (n, d) => 'Получено броней: ' + n + (d ? ' · последняя: ' + d : ''), copyUrl: 'Копировать ссылку', nights: 'ночей', guest: 'Гость', amount: 'Сумма', source: 'Источник', openRc: 'Открыть в RealtyCalendar', allCats: 'Все', unknownApt: 'Не найденные объекты',
+    navApts: 'Объекты', menu: 'Меню', cal: 'Календарь', calEmpty: 'В этот период броней нет.', connectRc: 'Подключите RealtyCalendar, чтобы брони приходили сюда.', rcTitle: 'RealtyCalendar', rcSteps: 'В RealtyCalendar: Настройки → CRM-интеграции → вставьте ссылку в «Введите URL нового Webhook» → Запустить.', rcStat: (n, d) => 'Получено броней: ' + n + (d ? ' · последняя: ' + d : ''), copyUrl: 'Копировать ссылку', nights: 'ночей', guest: 'Гость', amount: 'Сумма', source: 'Источник', openRc: 'Открыть в RealtyCalendar', allCats: 'Все', unknownApt: 'Не найденные объекты — нажмите на название, чтобы связать', linkTitle: 'Связать объект из RealtyCalendar', linkHint: 'Выберите квартиру в CRM, которая соответствует этой. Следующие брони будут связываться сами.', linked: 'Связано',
     doneLbl: 'убрано', leftLbl: 'осталось', unsent: (n) => 'список ещё не отправлен · ' + n, whoCleans: 'Кто что убирает', maidRole: 'Горничная', notifyNow: 'Сразу отправить список в Telegram',
     err: { need_start: 'Сначала нажмите Start в чате с ботом.', no_media: 'Для этой квартиры нет сохранённых фото.', bad_image: 'Не удалось загрузить фото.', name_required: 'Заполните название.' },
   },
@@ -231,7 +242,7 @@ const I18N = {
     copyLink: 'Copy bot link', roles: '<b>Admin</b> edits everything. <b>Cleaner</b> sees only their cleanings and gets the lists from the bot. <b>Viewer</b> only sees and copies.',
     profile: 'Profile', language: 'Language', homeScreen: 'Add to phone home screen', homeAdded: 'The icon is already on your screen.', homeNA: 'Your Telegram does not support this yet — update the app.',
     openTg: 'The app opens from Telegram.', cantOpen: 'Cannot open', retry: 'Try again', uploading: 'Uploading photo…',
-    cal: 'Calendar', calEmpty: 'No bookings in this period.', connectRc: 'Connect RealtyCalendar so bookings arrive here.', rcTitle: 'RealtyCalendar', rcSteps: 'In RealtyCalendar: Настройки → CRM-интеграции → paste the link into “Введите URL нового Webhook” → Запустить.', rcStat: (n, d) => 'Bookings received: ' + n + (d ? ' · last: ' + d : ''), copyUrl: 'Copy link', nights: 'nights', guest: 'Guest', amount: 'Amount', source: 'Source', openRc: 'Open in RealtyCalendar', allCats: 'All', unknownApt: 'Unmatched units',
+    navApts: 'Units', menu: 'Menu', cal: 'Calendar', calEmpty: 'No bookings in this period.', connectRc: 'Connect RealtyCalendar so bookings arrive here.', rcTitle: 'RealtyCalendar', rcSteps: 'In RealtyCalendar: Настройки → CRM-интеграции → paste the link into “Введите URL нового Webhook” → Запустить.', rcStat: (n, d) => 'Bookings received: ' + n + (d ? ' · last: ' + d : ''), copyUrl: 'Copy link', nights: 'nights', guest: 'Guest', amount: 'Amount', source: 'Source', openRc: 'Open in RealtyCalendar', allCats: 'All', unknownApt: 'Unmatched units — tap the name to link', linkTitle: 'Link RealtyCalendar unit', linkHint: 'Pick the CRM apartment that is the same unit. Its future bookings will link automatically.', linked: 'Linked',
     doneLbl: 'done', leftLbl: 'left', unsent: (n) => 'list not sent yet · ' + n, whoCleans: 'Who cleans what', maidRole: 'Cleaner', notifyNow: 'Send the list on Telegram now',
     err: { need_start: 'Tap Start in the chat with the bot first.', no_media: 'No photos saved for this apartment.', bad_image: 'The photo could not be uploaded.', name_required: 'Fill in the name.' },
   },
@@ -306,6 +317,7 @@ const IC = {
   home: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 10l8-6 8 6v10H4z"/><path d="M10 20v-6h4v6"/></svg>',
   clean: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8z"/><path d="M18 15l.9 2.1L21 18l-2.1.9L18 21l-.9-2.1L15 18l2.1-.9z"/></svg>',
   cal: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
+  menu: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/></svg>',
   tag: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 12V4h8l9 9-8 8z"/><circle cx="7.5" cy="8" r="1.5"/></svg>',
   team: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 010 6.8M18 14.8c1.8.8 3 2.6 3.5 5.2"/></svg>',
   plus: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
@@ -332,8 +344,11 @@ function render() {
   if (S.tab === 'clean') html = renderClean();
   if (S.tab === 'tags') html = renderTags();
   if (S.tab === 'cal') html = renderCal();
+  if (S.tab === 'menu') html = renderMenu();
   if (S.tab === 'team') html = renderTeam();
-  html += '<nav>' + navBtn('apts', IC.home, T().home) + navBtn('clean', IC.clean, T().clean) + (S.me.role === 'maid' ? navBtn('tags', IC.tag, T().tags) : navBtn('cal', IC.cal, T().cal)) + navBtn('team', IC.team, T().team) + '</nav>';
+  html += S.me.role === 'maid'
+    ? '<nav style="grid-template-columns:repeat(3,minmax(0,1fr))">' + navBtn('clean', IC.clean, T().clean) + navBtn('apts', IC.home, T().navApts) + navBtn('menu', IC.menu, T().menu) + '</nav>'
+    : '<nav>' + navBtn('cal', IC.cal, T().cal) + navBtn('apts', IC.home, T().navApts) + navBtn('clean', IC.clean, T().clean) + navBtn('team', IC.team, T().team) + navBtn('menu', IC.menu, T().menu) + '</nav>';
   app.innerHTML = html;
   bindTab();
 }
@@ -568,7 +583,7 @@ function renderClForm(c) {
 
 
 // ---------- calendar (RealtyCalendar bookings) ----------
-const CAL_DAYS = 14, CW = 46;
+const CAL_DAYS = 21, CW = 48, CN = 132;
 function dayDiff(a, b) { return Math.round((Date.parse(b + 'T12:00:00Z') - Date.parse(a + 'T12:00:00Z')) / 86400000); }
 function addTo(d, n) { const x = new Date(d + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); }
 async function loadBookings() {
@@ -581,48 +596,52 @@ function renderCal() {
   const start = S.calStart || addDays(-1);
   const days = Array.from({ length: CAL_DAYS }, (_, i) => addTo(start, i));
   const today = addDays(0);
-  const mon = new Date(start + 'T12:00:00').toLocaleDateString(LOCALE(), { month: 'long', year: 'numeric' }).replace(/^./, (c) => c.toUpperCase());
+  const mon = new Date(addTo(start, 3) + 'T12:00:00').toLocaleDateString(LOCALE(), { month: 'long' }).replace(/^./, (c) => c.toUpperCase());
   const rows = [];
   const groups = S.calGroup ? S.groups.filter((g) => g.id === S.calGroup) : S.groups;
   groups.forEach((g) => {
     const apts = aptsIn(g.id).sort((a, b) => title(a).localeCompare(title(b), LOCALE(), { numeric: true }));
     if (!apts.length) return;
-    rows.push(`<div class="calsec">${esc(g.name)}</div>`);
+    rows.push(`<div class="calsec"><span>${esc(g.name)}</span></div>`);
     apts.forEach((a) => rows.push(calRow(title(a), S.bookings.filter((b) => b.apartment_id === a.id), start)));
   });
   const orphans = S.bookings.filter((b) => !b.apartment_id);
   if (orphans.length && !S.calGroup) {
-    rows.push(`<div class="calsec">${T().unknownApt}</div>`);
-    [...new Set(orphans.map((b) => b.rc_apartment))].forEach((n) => rows.push(calRow(n, orphans.filter((b) => b.rc_apartment === n), start)));
+    rows.push(`<div class="calsec"><span>${T().unknownApt}</span></div>`);
+    [...new Set(orphans.map((b) => b.rc_apartment))].forEach((n) => rows.push(calRow(n, orphans.filter((b) => b.rc_apartment === n), start, isAdmin())));
   }
   return `
-  <div class="hero">
-    <div class="row between"><h1>${T().cal}</h1>
-      <div class="row"><button class="pill" data-calnav="-7" aria-label="‹">‹</button><button class="pill" data-calnav="0">${esc(T().today)}</button><button class="pill" data-calnav="7" aria-label="›">›</button></div></div>
-    <span class="sub" style="font-size:15px;font-weight:600;color:var(--soft)">${esc(mon)}</span>
-    <div class="chips"><button class="chip ${S.calGroup ? '' : 'on'}" data-calgroup="0">${T().allCats}</button>${S.groups.map((g) => `<button class="chip ${S.calGroup === g.id ? 'on' : ''}" data-calgroup="${g.id}">${esc(g.name)}</button>`).join('')}</div>
-  </div>
-  ${isAdmin() && S.rc && !S.rc.bookings ? `<button class="card" data-act="profile" style="margin:0 12px 10px;width:calc(100% - 24px)"><span class="name">${T().rcTitle}</span><span class="sub">${T().connectRc}</span></button>` : ''}
-  <div class="calwrap">
-    <div class="calgrid" style="width:${130 + CAL_DAYS * CW}px">
-      <div class="calhead"><div class="calname"></div>${days.map((d) => { const x = new Date(d + 'T12:00:00'); const we = [0, 6].includes(x.getDay());
-        return `<div class="calday ${d === today ? 'today' : ''} ${we ? 'we' : ''}"><b>${x.getDate()}</b><span>${x.toLocaleDateString(LOCALE(), { weekday: 'short' })}</span></div>`; }).join('')}</div>
-      ${S.bkLoading && !S.bookings.length ? '<div class="center" style="min-height:160px"><div class="spin"></div></div>' : rows.join('')}
+  <div class="calwrap" id="calwrap">
+    <div class="calgrid" style="width:${CN + CAL_DAYS * CW}px">
+      <div class="calhead">
+        <div class="calcorner">
+          <button data-calnav="0">← ${esc(T().today)}</button>
+        </div>
+        <div class="col" style="flex:none;width:${CAL_DAYS * CW}px">
+          <div class="calmonth"><button data-calnav="-7" aria-label="‹">‹</button><span>${IC.cal.replace('width="24" height="24"', 'width="20" height="20"')} ${esc(mon)}</span><button data-calnav="7" aria-label="›">›</button></div>
+          <div class="row" style="gap:0">${days.map((d) => { const x = new Date(d + 'T12:00:00'); const we = [0, 6].includes(x.getDay());
+            return `<div class="calday ${d === today ? 'today' : ''} ${we ? 'we' : ''}"><b>${x.getDate()}</b><span>${x.toLocaleDateString(LOCALE(), { weekday: 'short' }).replace('.', '')}</span></div>`; }).join('')}</div>
+        </div>
+      </div>
+      <div class="calchips"><div class="chips" style="margin:0;padding:8px 12px">${`<button class="chip ${S.calGroup ? '' : 'on'}" data-calgroup="0">${T().allCats}</button>`}${S.groups.map((g) => `<button class="chip ${S.calGroup === g.id ? 'on' : ''}" data-calgroup="${g.id}">${esc(g.name)}</button>`).join('')}</div></div>
+      ${isAdmin() && S.rc && !S.rc.bookings ? `<div class="calsec"><button class="card" data-act="profile" style="width:calc(100vw - 24px)"><span class="name">${T().rcTitle}</span><span class="sub">${T().connectRc}</span></button></div>` : ''}
+      ${S.bkLoading && !S.bookings.length ? '<div class="calsec"><div class="spin" style="margin:20px"></div></div>' : rows.join('')}
+      <div style="height:120px"></div>
     </div>
-  </div>
-  ${!S.bkLoading && !S.bookings.length ? `<div class="empty" style="padding-top:16px">${T().calEmpty}</div>` : ''}
-  <div style="height:110px"></div>`;
+  </div>`;
 }
-function calRow(name, bks, start) {
+function calRow(name, bks, start, linkable) {
   const ti = dayDiff(start, addDays(0));
   const bars = bks.map((b) => {
     const s0 = dayDiff(start, b.begin_date), e0 = dayDiff(start, b.end_date);
     const L = Math.max(0, s0 * CW + CW / 2), R = Math.min(CAL_DAYS * CW, e0 * CW + CW / 2);
     if (R <= 0 || L >= CAL_DAYS * CW) return '';
-    const lbl = b.guest || (b.amount ? Math.round(b.amount) + ' ' + (b.currency || '') : '');
-    return `<button class="calbar" data-bk="${b.id}" style="left:${L}px;width:${Math.max(R - L - 3, 14)}px">${esc(lbl)}</button>`;
+    const w = Math.max(R - L - 3, 18);
+    const amt = b.amount ? Math.round(b.amount).toLocaleString(LOCALE()) + (b.currency && b.currency !== 'L' ? ' ' + b.currency : ' L') : '';
+    const cls = /booking|airbnb|avito|ostrovok/i.test(b.source || '') ? 'ota' : (b.source === 'manual' ? 'man' : '');
+    return `<button class="calbar ${cls}" data-bk="${b.id}" style="left:${L}px;width:${w}px">${w > 110 && b.guest ? `<span class="g">${esc(b.guest)}</span>` : ''}${amt && w > 56 ? `<span class="p">${esc(amt)}</span>` : ''}</button>`;
   }).join('');
-  return `<div class="calrow"><div class="calname">${esc(name)}</div><div class="calcells" style="width:${CAL_DAYS * CW}px">${ti >= 0 && ti < CAL_DAYS ? `<div class="caltoday" style="left:${ti * CW}px"></div>` : ''}${bars}</div></div>`;
+  return `<div class="calrow">${linkable ? `<button class="calname link" data-link="${esc(name)}">${esc(name)}</button>` : `<div class="calname">${esc(name)}</div>`}<div class="calcells" style="width:${CAL_DAYS * CW}px">${ti >= 0 && ti < CAL_DAYS ? `<div class="caltoday" style="left:${ti * CW}px"></div>` : ''}${bars}</div></div>`;
 }
 function renderBooking(b) {
   const a = b.apartment_id ? aptById(b.apartment_id) : null;
@@ -686,8 +705,12 @@ function renderTeam() {
     </div>
   </div>`;
 }
-function renderProfile() {
-  return backBar(T().profile) + `
+function renderMenu() {
+  return `<div class="hero"><h1>${T().menu}</h1></div>` + profileBody() + `<div class="page" style="padding-top:0;padding-bottom:120px"><button class="btn full ghost" data-act="gotags">#  ${T().tags}</button></div>`;
+}
+function renderProfile() { return backBar(T().profile) + profileBody(); }
+function profileBody() {
+  return `
   <div class="page">
     <div class="box" style="padding:16px;display:flex;align-items:center;gap:12px">
       <span class="av" style="background:${color(S.me.id)};width:52px;height:52px;border-radius:26px;font-size:18px">${esc(ini(S.me.name))}</span>
@@ -714,6 +737,7 @@ function renderView(v) {
   if (v.t === 'aptform') return renderAptForm(v.id ? aptById(v.id) : null, v.gid);
   if (v.t === 'clform') return renderClForm(v.id ? S.cleanings.find((c) => c.id === v.id) : null);
   if (v.t === 'profile') return renderProfile();
+  if (v.t === 'link') return backBar(T().linkTitle) + `<form class="page form" id="linkform"><div class="box" style="padding:14px 16px"><span class="name">${esc(v.name)}</span></div><span class="sub">${T().linkHint}</span><label class="field"><span>${T().aptReq}</span><select name="apartment_id" required><option value="">${T().choose}</option>${S.groups.map((g) => `<optgroup label="${esc(g.name)}">${aptsIn(g.id).sort((a, b) => title(a).localeCompare(title(b), LOCALE(), { numeric: true })).map((a) => `<option value="${a.id}">${esc(title(a))}</option>`).join('')}</optgroup>`).join('')}</select></label><button class="btn full" type="submit">${T().save}</button></form>`;
   if (v.t === 'booking') { const b = S.bookings.find((x) => x.id === v.id); return b ? renderBooking(b) : backBar('—'); }
   return '';
 }
@@ -729,9 +753,12 @@ function bindTab() {
   act('profile', () => push({ t: 'profile' }));
   act('newcl', () => push({ t: 'clform' }));
   act('copylink', () => copy('https://t.me/' + BOT));
+  act('gotags', () => { S.tab = 'tags'; render(); });
+  if (S.tab === 'menu') bindProfile();
   document.querySelectorAll('[data-calnav]').forEach((b) => b.onclick = () => { const n = Number(b.dataset.calnav); S.calStart = n ? addTo(S.calStart || addDays(-1), n) : addDays(-1); S.bookings = []; loadBookings(); });
   document.querySelectorAll('[data-calgroup]').forEach((b) => b.onclick = () => { S.calGroup = Number(b.dataset.calgroup); render(); });
   document.querySelectorAll('[data-bk]').forEach((b) => b.onclick = () => push({ t: 'booking', id: Number(b.dataset.bk) }));
+  document.querySelectorAll('[data-link]').forEach((b) => b.onclick = () => push({ t: 'link', name: b.dataset.link }));
   act('sendall', () => sendLists());
   document.querySelectorAll('[data-day]').forEach((b) => {
     if (b.dataset.day === 'pick') {
@@ -873,15 +900,22 @@ function bindView(v) {
       run(async () => { await api('cl.delete', { id: v.id }); S.stack.pop(); await loadCleanings(); toast(T().deleted); });
     });
   }
+  if (v.t === 'link') {
+    const f = $('#linkform');
+    f.onsubmit = (e) => { e.preventDefault(); run(async () => { await api('rc.link', { rc_apartment: v.name, apartment_id: f.elements.apartment_id.value }); toast(T().linked); S.stack.pop(); await loadBookings(); }); };
+  }
   if (v.t === 'booking') {
     const b = S.bookings.find((x) => x.id === v.id);
     bindCards();
     document.querySelectorAll('[data-copyv]').forEach((x) => x.onclick = () => copy(x.dataset.copyv));
     act('openrc', () => { if (tg && tg.openLink) tg.openLink(b.url); else window.open(b.url, '_blank'); });
   }
-  if (v.t === 'profile') {
+  if (v.t === 'profile') bindProfile();
+}
+function bindProfile() {
+  {
     act('copyrc', () => copy(S.rc.url));
-    if (isAdmin() && !S.rc) api('rc.info').then((j) => { S.rc = j; if (S.stack[S.stack.length - 1] === v) render(); }).catch(() => {});
+    if (isAdmin() && !S.rc) api('rc.info').then((j) => { S.rc = j; render(); }).catch(() => {});
     document.querySelectorAll('[data-lang]').forEach((b) => b.onclick = () => setLang(b.dataset.lang));
     act('homescreen', () => {
       if (!tg || !tg.addToHomeScreen || !tg.isVersionAtLeast || !tg.isVersionAtLeast('8.0')) { toast(T().homeNA); return; }
@@ -904,8 +938,8 @@ async function start() {
   }
   try {
     const j = await api('load');
-    S.me = j.me; if (j.me.role === 'maid') { S.tab = 'clean'; S.dayKind = 'today'; } S.groups = j.groups; S.apts = j.apartments; S.members = j.members; S.day = addDays(S.dayKind === 'today' ? 0 : 1);
-    render(); if (S.tab === 'clean') loadCleanings();
+    S.me = j.me; if (j.me.role === 'maid') { S.tab = 'clean'; S.dayKind = 'today'; } else S.tab = 'cal'; S.groups = j.groups; S.apts = j.apartments; S.members = j.members; S.day = addDays(S.dayKind === 'today' ? 0 : 1);
+    render(); if (S.tab === 'clean') loadCleanings(); if (S.tab === 'cal') loadBookings();
     if (j.me.role === 'admin') api('rc.info').then((r) => { S.rc = r; }).catch(() => {});
   } catch (e) {
     $('#app').innerHTML = `<div class="center"><h2>${T().cantOpen}</h2><p class="sub">${esc(e.message)}</p><button class="btn" onclick="location.reload()">${T().retry}</button></div>`;
